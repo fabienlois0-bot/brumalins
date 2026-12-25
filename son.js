@@ -353,8 +353,33 @@ const GB={
  combat(){const t=maint();for(let i=0;i<9;i++)osc(t+i*.055,[220,330,247,370,277,415,311,466,622][i],.06,{ty:'square',f2:[220,330,247,370,277,415,311,466,622][i]*1.3,v:.2,out:BUS.gb});nz(t+.5,.4,{f:900,f2:4200,q:.8,v:.5,vit:.4,out:BUS.gb})},
  escalier(){const t=maint();for(let i=0;i<4;i++)osc(t+i*.08,500-i*80,.06,{ty:'square',v:.16,out:BUS.gb})}
 };
+/* ---------- les bruits bêtes : ceux qui font rire ---------- */
+const MEME={
+ boum(v=1){const t=maint(),o=sortie({rev:.4,vie:4});boum(t,86,27,1.5,1.25*v,o);osc(t,43,1.3,{f2:30,v:.5*v,sat:1,lp:300,out:o});nz(t,.5,{c:'r',f:260,f2:80,q:.8,v:.7*v,out:o})},
+ klaxon(n=3){const t=maint(),o=sortie({rev:.2,vie:4});let q=t;for(let i=0;i<n;i++){const d=i===n-1?.62:.12;for(const f of[466,587,698])osc(q,f*(1+R()*.004),d,{ty:'sawtooth',f2:f*.985,v:.15,a:.006,ten:1,r:.06,sat:1,lp:3400,out:o});nz(q,d,{f:2600,q:.8,v:.08,out:o});q+=d+.035}},
+ bonk(){const t=maint(),o=sortie({rev:.14,vie:2});corps(t,410,[[1,.22,1],[2.76,.1,.5],[5.2,.05,.25]],.6,o,{ch:.92});boum(t,190,70,.2,.8,o);nz(t,.03,{f:1800,q:1,v:.6,out:o})},
+ boing(k=1){const t=maint(),o=sortie({rev:.16,vie:3});osc(t,150*k,.72,{ty:'triangle',cx:[[.12,420*k],[1,210*k]],vib:[19,.13],v:.42,a:.004,out:o});osc(t,300*k,.6,{cx:[[.12,840*k],[1,420*k]],vib:[19,.13],v:.12,out:o})},
+ pouet(){const t=maint(),o=sortie({rev:.12,vie:2});for(const[a,f]of[[0,330],[.17,247]]){osc(t+a,f,.15,{ty:'sawtooth',f2:f*.94,v:.3,a:.008,lp:1700,lq:5,out:o});osc(t+a,f*2.01,.12,{ty:'square',v:.06,lp:2400,out:o})}},
+ trombone(){const t=maint(),o=sortie({rev:.25,vie:5});[[0,311,.26],[.3,294,.26],[.6,277,.26],[.9,262,1.05]].forEach(([a,f,d],i)=>{for(const m of[1,1.005])osc(t+a,f*m,d,{ty:'sawtooth',f2:i>2?f*.93:f,vib:i>2?[6.5,.035,.2]:0,v:.15,a:.03,lp:1300,lp2:700,out:o})})},
+ raye(){const t=maint(),o=sortie({rev:.08,vie:2});nz(t,.3,{f:900,cx:[[.3,4200],[.5,700],[1,2600]],q:5,v:1,out:o});osc(t,280,.3,{ty:'sawtooth',cx:[[.3,900],[.5,180],[1,620]],v:.14,lp:2600,out:o})},
+ caisse(){const t=maint(),o=sortie({rev:.2,vie:3});nz(t,.05,{f:3000,q:1,v:.5,out:o});for(const f of[2093,2637,3136])corps(t+.09,f,[[1,.9,1],[2.4,.3,.3]],.16,o)},
+ prout(){const t=maint(),o=sortie({rev:.1,vie:2});osc(t,92,.46,{ty:'sawtooth',cx:[[.3,118],[.7,76],[1,58]],vib:[31,.22],v:.5,sat:1,lp:620,lq:3,out:o});nz(t,.42,{c:'r',f:300,f2:160,q:2,v:.6,am:[34,.9],out:o})},
+ plaf(){const t=maint(),o=sortie({rev:.1,vie:2});CP.mou(t,1,o);nz(t,.22,{f:1400,f2:300,q:.8,v:1,out:o});nz(t+.05,.4,{f:700,f2:260,q:2,v:.4,am:[22,.8],out:o})},
+ bug(){const t=maint(),o=sortie({rev:.05,vie:2});for(let i=0;i<9;i++)osc(t+i*.04,rr(180,2200),.034,{ty:'square',v:.11,out:o});nz(t+.12,.1,{f:4000,q:.6,v:.35,am:[60,1,'square'],out:o})},
+ erreur(){const t=maint(),o=sortie({rev:.1,vie:2});for(const f of[523,392])osc(t+(f<500?.13:0),f,.16,{ty:'square',v:.13,lp:2600,out:o})},
+ bisou(){const t=maint(),o=sortie({rev:.12,vie:2});nz(t,.09,{f:2400,f2:5200,q:3,v:.7,a:.06,out:o});osc(t+.09,900,.07,{f2:2300,v:.3,out:o})},
+ vole(){const t=maint(),o=sortie({rev:.12,vie:2});osc(t,240,.2,{ty:'triangle',f2:1500,v:.4,a:.01,out:o});nz(t,.16,{f:1600,f2:5200,q:1.4,v:.5,out:o})},
+ oh(v=1){const t=maint(),o=sortie({rev:.45,vie:4});for(let i=0;i<9;i++){const f=rr(150,420);gorge(t+R()*.12,{f:[f,f*1.22,f*.86],d:rr(.8,1.3),src:[['sawtooth',1,.6]],bru:.35,vib:[5,.02],F:[[[480,720,500],4,1],[[900,1250,880],6,.6]],v:.17*v,out:o})}nz(t,1.2,{c:'r',f:600,cx:[[.4,1300],[1,500]],q:1.2,v:.35*v,a:.2,out:o})},
+ tic(h=0){const t=maint(),o=sortie({rev:.05,vie:1});corps(t,mx(700,1700,h),[[1,.05,1],[2.7,.02,.4]],.3,o)},
+ compte(n){const t=maint(),o=sortie({rev:.14,vie:2});const f=392*exp2([0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n)]);osc(t,f,.13,{ty:'square',v:.12,lp:3800,out:o});osc(t+.05,f*1.5,.16,{ty:'square',v:.12,lp:4200,out:o})},
+ couic(){const t=maint(),o=sortie({rev:.1,vie:1});osc(t,1300,.1,{ty:'triangle',cx:[[.4,2500],[1,1500]],v:.4,out:o})},
+ plein(){const t=maint(),o=sortie({rev:.3,vie:4});osc(t,110,.7,{ty:'sawtooth',f2:880,v:.26,a:.5,sat:1,lp:600,lp2:5200,out:o});cuivre(t+.68,[392,494,587,784],.9,.5,o);boum(t+.68,110,34,.7,1,o);for(let i=0;i<10;i++)cloche(t+.7+i*.05,1175*exp2([0,4,7,12][i%4]),.6,.05,o,2)},
+ /* une batterie qui tourne : n = numéro du demi-temps */
+ temps(n,k=1){const t=maint(),o=sortie({rev:.06,vie:1.5}),b=n%8;if(b%2===0)boum(t,150,44,.2,.8*k,o);if(b===2||b===6){nz(t,.13,{f:1900,q:.7,v:.85*k,out:o});nz(t,.2,{ty:'highpass',f:3200,q:.6,v:.3*k,out:o})}nz(t,b%2?.09:.035,{ty:'highpass',f:7400,q:.7,v:.3*k,out:o});const f=[55,55,65.4,55,73.4,73.4,65.4,49][Math.floor(n/2)%8];osc(t,b%4===3?f*2:f,.17,{ty:'sawtooth',v:.27*k,sat:1,lp:1100,lp2:200,out:o});if(b===0||b===3||b===6)for(const h of[4,4.757,5.993])osc(t,f*h,.09,{ty:'square',v:.045*k,lp:3600,out:o})}
+};
+const meme=(n,...a)=>{if(pret(0)&&MEME[n])MEME[n](...a)};
 const gb=(n,...a)=>{if(pret(0)&&GB[n])GB[n](...a)};
-return{branche,lieu,voix,croque,coquille,eclosion,evolue,touche,frotte,ui,antre,surgit,presage,theme,coupeTheme,pack:PACK,carte:CARTE,pouvoir,foule:foule1,ambiance,parc,vit,silence,gb,timbre,matD,mat:m=>matD(m),el:e=>ELB[e],get pret(){return pret(0)},get n(){return nb},UI,CP,ELB,PLV,
+return{branche,lieu,meme,voix,croque,coquille,eclosion,evolue,touche,frotte,ui,antre,surgit,presage,theme,coupeTheme,pack:PACK,carte:CARTE,pouvoir,foule:foule1,ambiance,parc,vit,silence,gb,timbre,matD,mat:m=>matD(m),el:e=>ELB[e],get pret(){return pret(0)},get n(){return nb},UI,CP,ELB,PLV,
  /* note simple, adoucie, pour les petits riens */
  note(f,d,ty,to,v,at){if(!pret(0))return;const t=maint()+at,b=typeof mode!=='undefined'&&mode==='monde',o=b?BUS.gb:sortie({bus:'ui',rev:.16,vie:d+1});osc(t,f,d,{ty:ty==='sawtooth'||ty==='square'?b?'square':'triangle':ty,f2:to,v:v*(b?1.4:1.8),a:b?.002:.005,out:o});if(!b&&d<.14)corps(t,f*2.9,[[1,.03,1]],v*.5,o)}}
 })();

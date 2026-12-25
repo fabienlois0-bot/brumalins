@@ -166,8 +166,8 @@ function skinMat(spec,fur){const f=spec.fur||{},wet=spec.wet||0,m=new T.MeshPhys
     diffuseColor.rgb=mix(diffuseColor.rgb,uA*clamp(dot(diffuseColor.rgb,vec3(.333))/max(.05,dot(uA,vec3(.333))),.45,1.6),mk*.72*chair*(1.-uMx));}
    diffuseColor.rgb*=mix(vec3(1.),mix(mix(vec3(.5,.43,.56),vec3(.8,.74,.86),uEc),vec3(1.16,1.15,1.12),hg),min(1.,vT.x));
    diffuseColor.rgb*=mix(vec3(1.),mix(mix(vec3(.56,.5,.74),vec3(.72,.66,.88),uEc),vec3(1.12,1.06,.96),smoothstep(.05,.95,yy*.5+dos*.5)),chair);
-   {float dc=dot(vec4(-vViewPosition,1.),uCp);if(dc<0.)discard;if(uSo.w>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uSo.rgb*(.5+.8*hg),uSo.w*(1.-smoothstep(0.,.15,dc+(hg-.5)*.12)));}
-   eg=0.;if(uD<1.){float lv=uD*1.35-(vP.y*.36+(hg-.5)*.5);if(lv<0.)discard;eg=smoothstep(.09,0.,lv);}
+   {float dc=dot(vec4(-vViewPosition,1.),uCp);if(uSo.w>0.)diffuseColor.rgb=mix(diffuseColor.rgb,uSo.rgb*(.5+.8*hg),uSo.w*(1.-smoothstep(0.,.15,dc+(hg-.5)*.12)));}
+   eg=0.;
    `+(fur?`if(vF<.12)discard;vec3 z=vP*uFS;vec3 ab=abs(vQ);float hr=ab.x>ab.y&&ab.x>ab.z?texture2D(uFT,z.yz).b:ab.y>ab.z?texture2D(uFT,z.zx).b:texture2D(uFT,z.xy).b;if(hr<vS*.86+.04)discard;diffuseColor.rgb*=(.32+1.0*vS)*(.75+.5*hr);`:''))
    .replace('#include <roughnessmap_fragment>','{float g0=dot(diffuseColor.rgb,vec3(.3,.59,.11));float s0=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),s1=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=max(vec3(0.),mix(vec3(g0),diffuseColor.rgb,1.62-.42*(s0-s1)/max(.02,s0)));}if(uHu>0.){vec3 k=vec3(.57735);float c0=cos(uHu),s0=sin(uHu);diffuseColor.rgb=max(vec3(0.),diffuseColor.rgb*c0+cross(k,diffuseColor.rgb)*s0+k*dot(k,diffuseColor.rgb)*(1.-c0))*1.35;}float roughnessFactor='+(fur?'.82;':'clamp(vT.y+(.5-hg)*.35,.08,1.);'))
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-normalMatrix*gr*uB*vT.x'+(fur?'*.4':'')+');')
@@ -176,7 +176,7 @@ function skinMat(spec,fur){const f=spec.fur||{},wet=spec.wet||0,m=new T.MeshPhys
    /* peau des rares : liseré vivant, nacre et étincelles, puis nébuleuse qui coule sous la peau */
    if(uRa>0.){float f2=pow(fr,3.);diffuseColor.rgb*=1.-.13*uRa*chair;totalEmissiveRadiance+=uR1*f2*(.3+.12*uRa);
     if(uRa>1.5){vec3 ir=.5+.5*cos(6.2832*(fr*1.3+hg*.3+vP.y*.45+uTR*.1+vec3(0.,.33,.67)));totalEmissiveRadiance+=mix(uR1,ir*ir,.45)*(f2*.5+.02)*chair;vec3 g3=vP*21.,c3=floor(g3);float h3=fract(sin(dot(c3,vec3(12.9898,78.233,37.719)))*43758.5453);totalEmissiveRadiance+=mix(uR2,vec3(1.),.6)*step(.972,h3)*pow(max(0.,sin(uTR*1.7+h3*900.)),10.)*smoothstep(.42,.05,length(fract(g3)-.5))*2.6*chair;}
-    if(uRa>2.5){vec3 w=vP*2.4+vec3(0.,-uTR*.22,0.);w+=.8*sin(w.zxy*1.3+uTR*.25);w+=.45*sin(w.yzx*2.3+1.);float n3=.5+.5*sin(w.x+w.y*1.3+w.z),m3=smoothstep(.5,1.,n3)*chair*smoothstep(.1,.75,dos);diffuseColor.rgb*=1.-.55*m3;totalEmissiveRadiance+=mix(uR1,uR2,.5+.5*sin(w.y*1.9))*m3*(.3+.7*hg)*.75;}}`).replace('#include <tonemapping_fragment>','if(uNo.w>0.)gl_FragColor.rgb=mix(gl_FragColor.rgb,uNo.rgb*(1.+16.*pow(fr,4.)),uNo.w);\n/* éclat dessin animé : ombres claires, liseré vif, couleurs franches */if(uEc>0.){vec3 al=diffuseColor.rgb;vec3 c=gl_FragColor.rgb*1.15+al*(.5+.3*normal.y)*uEc+(al*1.1+.05)*pow(fr,2.5)*uEc;float g=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(g),c,1.18));gl_FragColor.rgb=1.-exp(-c*1.55);}else{\n#include <tonemapping_fragment>\n}')};
+    if(uRa>2.5){vec3 w=vP*2.4+vec3(0.,-uTR*.22,0.);w+=.8*sin(w.zxy*1.3+uTR*.25);w+=.45*sin(w.yzx*2.3+1.);float n3=.5+.5*sin(w.x+w.y*1.3+w.z),m3=smoothstep(.5,1.,n3)*chair*smoothstep(.1,.75,dos);diffuseColor.rgb*=1.-.55*m3;totalEmissiveRadiance+=mix(uR1,uR2,.5+.5*sin(w.y*1.9))*m3*(.3+.7*hg)*.75;}}`).replace('#include <tonemapping_fragment>','if(uNo.w>0.)gl_FragColor.rgb=mix(gl_FragColor.rgb,uNo.rgb*(1.+16.*pow(fr,4.)),uNo.w);\n/* éclat dessin animé : ombres claires, liseré vif, couleurs franches */if(uEc>0.){vec3 al=diffuseColor.rgb;vec3 c=gl_FragColor.rgb*1.15+al*(.5+.3*normal.y)*uEc+(al*1.1+.05)*pow(fr,2.5)*uEc;float g=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(g),c,1.18));gl_FragColor.rgb=1.-exp(-c*1.55);}else{\n#include <tonemapping_fragment>\n}\nif(uD<1.)gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(min(vec3(1.),uGl*1.25+.12),vec3(1.),smoothstep(.2,.75,fr)),(1.-uD)*(.8+.2*fr));')};
  m.customProgramCacheKey=()=>fur?'fur':'skin';return m}
 const eyeT={},cs=(c,h=0,s=0,l=0)=>{const q=new T.Color(c),o={};q.getHSL(o);return'#'+q.setHSL((o.h+h+1)%1,cl(o.s+s,0,1),cl(o.l+l,0,1)).getHexString()};
 /* un œil : fond sombre teinté, iris profond, fibres, croissant de lumière en bas, reflets */
@@ -238,7 +238,7 @@ function live(g,t){NT.value=t;const u=g.userData,b=u.by,a=u.att,T0=t+u.ph,S=Math
  for(let i=0;i<9;i++)R('n'+i,S(T0*1.6+i*1.3)*.22,0,S(T0*1.2+i*2)*.2);
  const c=T0%3.7,bl=c<.16?Math.sin(c/.16*3.14):0;u.lids.forEach(l=>l.rotation.x=mx(l.userData.o,1.35,bl));u.wings.forEach(w=>{w.rotation.z=w.userData.s*(S(T0*(u.flap||(u.k==='zigrelet'?11:3.4)))*.38+.1);w.rotation.y=w.userData.s*(.35+S(T0*3.4+1)*.2)});
  u.inner.position.y=u.fl?u.fl+S(T0*1.7)*.09:0;u.mats.forEach(m=>m.userData.U.uT.value=t)}
-function dissolve(g,d){const u=g.userData;u.mats.forEach(m=>m.userData.U.uD.value=d);u.eyes.concat(u.wings).forEach(e=>e.visible=d>.72)}
+function dissolve(g,d){const u=g.userData;u.mats.forEach(m=>m.userData.U.uD.value=d);u.eyes.forEach(e=>e.visible=d>.45);u.wings.forEach(w=>{const m=w.material;if(!m||!m.emissive)return;w.userData.e0=w.userData.e0??m.emissiveIntensity;m.emissiveIntensity=w.userData.e0+(1-d)*2.4})}
 /* ================= les quinze brumalins ================= */
 const claws=(H,s,x,y,z,b,c='#1b1512',n=3,l=.13)=>{for(let i=0;i<n;i++)H([x+(i-(n-1)/2)*.085,y,z],[(i-1)*.15,-.1,1],l,.032,[0,-.9,0],c,'#6b5a48',b,{fix:1})};
 const SPEC={

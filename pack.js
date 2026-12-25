@@ -38,7 +38,7 @@ function ouvrePack(m,o,fini){if(PK)return;const st=stage(m.l),r=SP[m.k].r,court=
  PK={m,o,r,st,fini,court,ph:'entre',t:0,T:R()*20,n:0,K:0,B:0,N:0,F:0,b,g,cache:sc.children.filter(c=>c.visible&&!c.isLight&&!c.isLightTarget&&c!==key.target&&c!==rim.target),bg:sc.background,env:sc.environment,fov:cam.fov,near:cam.near,far:cam.far,L:[key.intensity,rim.intensity,key.color.clone(),rim.color.clone()],ch:0,pret:0,s:0,vs:[...document.querySelectorAll('#vid,#pho')].filter(e=>!e.hidden)};
  PK.cache.forEach(c=>c.visible=false);VFX.vide();sc.background=null;g.add(b,f.m);sc.add(g);f.u.F.value=0;f.u.N.value=0;f.u.H.value=0;
  if(!sc.environment){mkThEnv();sc.environment=thEnv}
- const P=PK;CR.prep(m.k,st).then(()=>{if(PK!==P)return;const q=P.mo=make(m.k,st,{lo:1,t:tq(m)}),z=new THREE.Box3().setFromObject(q),s=z.getSize(V(0,0,0));const k0=q.scale.x||1;P.ms=2.15*k0/Math.max(s.y,s.x*.84,s.z*.6,.4);P.bas=z.min.y/k0;q.visible=false;q.scale.setScalar(P.ms);
+ const P=PK;CR.prep(m.k,st).then(()=>{if(PK!==P)return;const q=P.mo=make(m.k,st,{lo:1,t:tq(m)});live(q,performance.now()/1000);const z=new THREE.Box3().setFromObject(q),s=z.getSize(V(0,0,0));const k0=q.scale.x||1;P.ms=2.15*k0/Math.max(s.y,s.x*.84,s.z*.6,.4);P.bas=z.min.y/k0;q.visible=false;q.scale.setScalar(P.ms);
   /* sa silhouette : tout noir, seuls ses yeux brillent */P.noir=lcol(PKC[r]).multiplyScalar(.045);
   live(q,performance.now()/1000);q.userData.sage=true;g.add(q);P.pret=1});
  document.body.classList.add('pk');const D=$('pkd');D.hidden=false;D.className='';D.style.setProperty('--r',PKC[0]);$('pkm').textContent='';$('pkm').className='';$('pkn').innerHTML='';$('pkn').className='';$('pkt').hidden=court;$('pkp').innerHTML='<i></i>'.repeat(r);$('pkp').hidden=court;

@@ -56,11 +56,10 @@ function theatreF(g,dt,t,vis,h){if(!g||!H)return;g.position.set(-Math.sin(H.yA)*
  if(g.eau)for(const m of g.eau){m.p=(m.p+dt*(.42+(H.sec||0)))%1;const s=g.r*(.8+m.p*1.9);m.scale.set(s,s*.62,1);m.position.x=x;m.material.opacity=(1-m.p)*.6*vis}
  H.sec=Math.max(0,(H.sec||0)-dt*1.8)}
 
-/* ce qui est encore sous le décor ne se voit pas ; ses pieds prennent la couleur du sol */
+/* ses pieds prennent la couleur du sol ; le monstre, lui, reste toujours entier */
 const clU=new THREE.Vector3(),clP=new THREE.Vector3(),clW=new THREE.Vector3();
 function coupeSol(on){if(!mon)return;const U=debU(),B=mon0();clU.copy(U).transformDirection(cam.matrixWorldInverse);clP.copy(B).applyMatrix4(cam.matrixWorldInverse);const w=-clU.dot(clP)+(on?0:1e3),so=H.so=H.so||lcol(H.cs[0]),f=ar&&!/^(metal|carrelage)$/.test(ma)?.6:0;mon.userData.mats.forEach(m=>{const u=m.userData.U;u.uCp.value.set(clU.x,clU.y,clU.z,w);u.uSo.value.set(so.r,so.g,so.b,on?f:0)});
- {const v=(H.h||0)>-.3*H.ht;for(const c of mon.children)if(c.isSprite)c.visible=v}
- if(H.h<-.02||H.cvu){H.cvu=H.h<-.02;const v=o=>{o.getWorldPosition(clW);o.visible=clW.sub(B).dot(U)>.02};mon.userData.eyes.forEach(v);mon.userData.wings.forEach(v)}}
+}
 
 /* ---------- la lumière de la pièce : le monstre prend la même, en continu ---------- */
 const LUM={o:.5,t:0,c:new THREE.Color(1,1,1),m:new THREE.Color(.5,.5,.5),l:.5,x:0,y:.4,c2:new THREE.Color(1,1,1),m2:new THREE.Color(.5,.5,.5),l2:.5,x2:0,o2:.5};
@@ -160,28 +159,34 @@ function monteFin(){const o=AP,r=SP[H.kk].r,B=mon0(),U=debU(),c=PKC[r];H.ph='sho
  const L=r>5?['#ff4a5a','#ffb03a','#ffe45a','#5af08a','#5ad8ff','#8a7aff','#ff7af0']:[c,'#ffffff'];VFX.flash(B,'#ffffff',H.ht*(2+r*.5),{vie:.25});for(let n=0;n<1+(r>>1);n++){VFX.onde(B,n%2?'#ffffff':c,H.ht*(1.4+n*.6),{sol:1,vie:.7,at:n*.09});if(r>2)VFX.onde(B.clone().addScaledVector(U,H.ht*.5),c,H.ht*(1.2+n*.5),{vie:.6,at:n*.1})}VFX.e('trait',8+r*8,B,3+r*.8,L,{d:U,cone:.9,fr:2,vie:.6,t:[H.ht*.07,.01],st:.32});if(r>3)VFX.e('eclat',r*5,B,4+r*.3,L,{d:U,cone:.7,g:7,vie:1.1,m:2,sp:9,t:[H.ht*.12,.04],add:.2,ch:.4});if(r===4||r===6)for(let i=0;i<4;i++)VFX.eclair(B.clone().addScaledVector(U,5).addScaledVector(camR(),(R()-.5)*3),B,r>5?L[i*2]:c,{w:H.ht*.12,vie:.35,at:i*.09});
  SON.theme(r,.05);if(r>2){annC(r,1);const b=$('atr');setTimeout(()=>{if(H&&H.ph!=='win'&&b.dataset.a)b.hidden=true},1500+r*150)}ficheS(1)}
 /* sa fiche : nom, types, points de combat */
-function ficheS(v){const b=$('pcs');b.hidden=!v;if(!v||!H||!H.m)return;const s=SP[H.kk],p=pc(H.m);b.style.setProperty('--r',RC[s.r]);b.className=(H.cos?'cos ':'')+'r'+s.r;b.innerHTML='<div><small>PC</small><b>0</b></div><p>'+s.el.map(e=>'<i style="--c:'+EL[e].c+'">'+ico(e)+'</i>').join('')+s.n+(vu(H.kk)?'':' <u>Nouveau</u>')+(H.cos?' <u class="c">Costaud</u>':'')+'</p>';const q=b.querySelector('b'),t0=performance.now(),f=()=>{const u=Math.min(1,(performance.now()-t0)/900);q.textContent=nb(Math.round(p*(1-Math.pow(1-u,3))));if(u<1&&!b.hidden)setTimeout(f,40)};f()}
+function ficheS(v){const b=$('pcs');b.hidden=!v;if(!v||!H||!H.m)return;const s=SP[H.kk],p=pc(H.m);b.style.setProperty('--r',RC[s.r]);b.className=(H.cos?'cos ':'')+'r'+s.r;b.innerHTML='<div><small>PC</small><b>0</b></div><p>'+s.el.map(e=>'<i style="--c:'+EL[e].c+'">'+ico(e)+'</i>').join('')+s.n+(vu(H.kk)?'':' <u>Nouveau</u>')+(H.cos?' <u class="c">Costaud</u>':'')+'</p><em style="--c:'+PERSO[persoK(H.kk)].c+'">'+persoI(persoK(H.kk))+PERSO[persoK(H.kk)].n+'</em>';const q=b.querySelector('b'),t0=performance.now(),f=()=>{const u=Math.min(1,(performance.now()-t0)/900);q.textContent=nb(Math.round(p*(1-Math.pow(1-u,3))));if(u<1&&!b.hidden)setTimeout(f,40)};f()}
 
 const mon0=()=>V(-Math.sin(H.yA)*H.D,H.sk,-Math.cos(H.yA)*H.D);
 /* chacun sort à sa manière */
 const SOR=['jaillit','grimpe','guette','perce','vrille'];
 function sortieDe(k){const u=mon.userData;if(u.fl)return'vrille';let i=3;for(const c of k)i=Math.imul(i,31)+c.charCodeAt(0)|0;const a=u.an?u.an.a:'';return a==='plante'||a==='dort'?'perce':a==='nerveux'||a==='furtif'?'guette':a==='lourd'||a==='gelee'?'grimpe':SOR[Math.abs(i)%4]}
 const DUS={jaillit:1.35,grimpe:2,guette:2.5,perce:1.7,vrille:1.6};
-/* hauteur (négative : encore dessous), taille et rotation pendant la sortie */
-function sortieF(dt,t){const o=AP,n=H.sty||'jaillit',D=DUS[n],p=Math.min(1,H.t/D),ht=H.ht*1.12,U=debU(),B=mon0();let h=0,k=1,ry=0,rx=0;const po=(a,b)=>{const x=clamp((p-a)/(b-a),0,1);return x*x*(3-2*x)};
- if(n==='jaillit'){const v=clamp((p-.1)/.62,0,1);h=-ht*(1-po(0,.2))+Math.sin(v*Math.PI)*ht*.85*(p>.1?1:0);rx=0;ry=po(.12,.7)*6.283*(H.kk.length%2?1:-1);k=1-Math.sin(clamp((p-.74)/.2,0,1)*3.14)*.24}
- else if(n==='grimpe'){h=-ht*(1-.42*po(0,.22)-.3*po(.34,.52)-.28*po(.66,.86));mon.userData.att=.5*(po(.05,.2)-po(.85,1));rx=.16*Math.sin(p*18)*(1-p)}
- else if(n==='guette'){h=-ht*(1-.36*po(.02,.16)+.3*po(.42,.5)-.94*po(.58,.72));ry=.9*(po(.18,.24)-2*po(.28,.36)+po(.38,.42));if(p>.58)h+=Math.sin(clamp((p-.6)/.3,0,1)*3.14)*ht*.45}
- else if(n==='perce'){h=-ht*(1-po(0,.75))*.7;k=.3+.7*po(0,.7)+Math.sin(clamp((p-.6)/.4,0,1)*9.4)*.12*(1-p);ry=(1-po(0,.8))*2.4}
- else{const a=po(.05,.9);h=-ht*(1-po(0,.3))+Math.sin(a*Math.PI)*ht*.55;ry=a*12.566}
+/* hauteur, taille et rotation pendant la sortie : il jaillit tout petit et tout entier, jamais coupé par le sol */
+function sortieF(dt,t){const o=AP,n=H.sty||'jaillit',D=DUS[n],p=Math.min(1,H.t/D),ht=H.ht*1.12,U=debU(),B=mon0();let h=0,k=1,ry=0,rx=0,g=1;const el=x=>x<=0?.001:x>=1?1:1+Math.pow(2,-9*x)*Math.sin((x*9-.75)*2.09),po=(a,b)=>{const x=clamp((p-a)/(b-a),0,1);return x*x*(3-2*x)};
+ /* il saute en l’air en grandissant et retombe sur ses pattes */
+ if(n==='jaillit'){const v=clamp(p/.72,0,1);g=.04+.96*po(0,.3);h=Math.sin(v*Math.PI)*ht*.95;ry=po(.04,.7)*6.283*(H.kk.length%2?1:-1);k=1+.22*Math.sin(clamp(p/.3,0,1)*3.14)-Math.sin(clamp((p-.72)/.2,0,1)*3.14)*.3}
+ /* il gonfle en trois bonds : petit, moyen, énorme */
+ else if(n==='grimpe'){const j=p<.3?0:p<.6?1:2,q=clamp((p-j*.3)/(j<2?.26:.34),0,1);g=[.04,.36,.64][j]+([.36,.64,1][j]-[.04,.36,.64][j])*el(q);h=Math.sin(q*3.14)*ht*[.1,.16,.26][j];rx=.12*Math.sin(p*30)*(1-p);mon.userData.att=.5*(po(.6,.7)-po(.9,1))}
+ /* tout petit, il regarde à gauche, à droite… et BOUM */
+ else if(n==='guette'){g=.04+.3*el(p/.16)+(p>.58?.66*el((p-.58)/.3):0);h=p<.16?Math.sin(p/.16*3.14)*ht*.16:p>.58?Math.sin(clamp((p-.58)/.3,0,1)*3.14)*ht*.5:0;ry=1.1*(po(.2,.26)-2*po(.34,.42)+po(.5,.56))}
+ /* il pousse comme une plante, en se tortillant */
+ else if(n==='perce'){g=.04+.96*po(0,.72);k=.7+.3*po(0,.6)+Math.sin(clamp((p-.55)/.45,0,1)*9.4)*.16*(1-p);ry=(1-po(0,.8))*4.6;rx=.18*Math.sin(p*22)*(1-p)}
+ /* il descend du ciel en vrille */
+ else{const a=po(0,.86);g=.04+.96*po(0,.45);h=(1-a)*ht*1.9+Math.sin(clamp((p-.86)/.14,0,1)*3.14)*ht*.06;ry=a*12.566}
+ H.kg=g;
  H.h=h;H.kq=k;H.ryS=ry;H.rxS=rx;mon.visible=true;const vis=po(0,.25);H.vis=vis;
- if(o&&o.b){const a=clamp(1-(p-.25)/.5,0,1);bosseF(o.b,B.clone().addScaledVector(U,.04),H.ht*.95*(.8+.35*po(0,.12)),a*.8,clamp(po(0,.1)*1.2*(1-po(.55,.95)),0,1))}
+ if(o&&o.b){const a=clamp(1-(p-.25)/.5,0,1);bosseF(o.b,B.clone().addScaledVector(U,.04),H.ht*.95*(.8+.35*po(0,.12)),a*.8*(1-po(.1,.4)),0)}
  if(p<.62&&R()<dt*46)eclat3(B.clone().addScaledVector(camR(),(R()-.5)*H.ht*.7),H.cs,1,1.8,.06,U);if(!H.sp0){H.sp0=1;eclat3(B,H.cs,20,2.6,.08,U);fxArrive(H.kk);SON.surgit(n,matS(),H.kk,B);SON.voix(H.kk,SP[H.kk].r>3?'fier':'salut',{at:D*.55,pos:B,p:1,gr:SP[H.kk].r>3?.35:0});H.sec=1;say(H.chr?'Couleurs rarissimes !':'')}
- const pose=n==='jaillit'?.74:n==='guette'?.9:0;if(pose&&p>pose&&H.sp0<2){H.sp0=2;eclat3(B,H.cs,14,2,.07,U);SON.touche(matS(),1,{pos:B});SON.touche('coup',.6,{pos:B});buzz(35);H.choc=.22;H.sec=1}
- lueurF(dt,0,0);if(p>=1){H.h=0;H.kq=1;H.ryS=H.rxS=0;H.t=0;if(o&&o.b){finB(o)}if(o&&o.st==='pose'){H.ph='mange';H.nb0=0;CR.geste(mon,'renifle',1.9);SON.frotte('vent',.35,.22,{at:.3});SON.frotte('vent',.3,.2,{at:.9})}else catchStart()}}
+ const pose=n==='jaillit'?.72:n==='guette'?.88:n==='grimpe'?.92:0;if(pose&&p>pose&&H.sp0<2){H.sp0=2;eclat3(B,H.cs,14,2,.07,U);SON.touche(matS(),1,{pos:B});SON.touche('coup',.6,{pos:B});buzz(35);H.choc=.22;H.sec=1}
+ lueurF(dt,0,0);if(p>=1){H.h=0;H.kq=1;H.kg=1;H.ryS=H.rxS=0;H.t=0;if(o&&o.b){finB(o)}folieEntre();if(o&&o.st==='pose'){H.ph='mange';H.nb0=0;CR.geste(mon,'renifle',1.9);SON.frotte('vent',.35,.22,{at:.3});SON.frotte('vent',.3,.2,{at:.9})}else catchStart()}}
 /* il mange le fruit, bouchée par bouchée */
 function mangeF(dt,t){const o=AP;if(!o)return catchStart();const T=H.t;if(T>1.0&&!H.m1){H.m1=1;CR.geste(mon,'mange')}const n=clamp(Math.floor((T-1.25)/.38)+1,0,4);if(T>1.25&&n>H.nb0){H.nb0=n;o.reste=[1,.78,.52,.26,0][n];eclat3(o.g.position,[FR[o.i][6],'#fff4dc'],7,1.5,.045,debU());SON.croque(H.kk,n);buzz(12);if(n>3)o.g.visible=false}
- if(T>2.75&&!H.m2){H.m2=1;const f=fav(H.kk)===o.i;H.ap=f?1:0;H.fb=(1+.05*o.i)*(f?1.6:1);if(S.fr[o.i]>0){S.fr[o.i]--;save()}CR.geste(mon,f?'content':'regarde',f?1:1.6);if(f){say('Son fruit préféré !');SON.ui('coeur');SON.voix(H.kk,'content',{at:.3,pos:mon.position,p:1});burst(centre(),'#ff7a9a',14,2.4)}}
+ if(T>2.75&&!H.m2){H.m2=1;const f=fav(H.kk)===o.i;H.ap=f?1:0;H.fb=(1+.05*o.i)*(f?1.6:1);if(S.fr[o.i]>0){S.fr[o.i]--;save()}CR.geste(mon,f?'content':'regarde',f?1:1.6);if(f){parle('a',{at:.3,son:0});motG('Fruit préféré !',{c:'#ff8ab0',s:42,e:1});auraG(80);SON.ui('coeur');SON.voix(H.kk,'content',{at:.3,pos:mon.position,p:1});burst(centre(),'#ff7a9a',14,2.4)}}
  if(T>(H.ap?3.6:3.3)){vireAP();catchStart()}}
 
 /* ---------- les doigts ---------- */

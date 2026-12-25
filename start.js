@@ -1,5 +1,5 @@
 /* ce qui change, montré une fois après chaque mise à jour */
-var NOUV=['Mise à jour 11 · 25 décembre',[[PIC.marche(),'<b>Visite ton zoo à pied</b>, au milieu des visiteurs'],[PIC.patte(),'Enclos <b>deux fois plus grands</b>, jusqu’à 12 monstres'],[IC.gem,'Des <b>éclats cachés</b> chaque jour sur les allées']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
+var NOUV=['Mise à jour 12 · 25 décembre',[[IC.star,'La chasse <b>part en vrille</b> : combos, aura et mode folie'],[PIC.patte(),'Chaque monstre a <b>son caractère</b>… et il parle !'],[PIC.carte(),'Corrigé : les monstres ne sont <b>plus jamais coupés</b>']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
 function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['C’est parti',()=>{}]])}
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];

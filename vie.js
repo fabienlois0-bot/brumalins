@@ -3,7 +3,7 @@
    brouter, se baigner, creuser, s’entraîner, se battre pour jouer, se courir après, dormir à deux…
    Une scène est une petite histoire écrite d’une traite : function*. Aucun symbole au-dessus des têtes : tout se lit dans le corps. */
 const CARA=[['gourmand','Gourmand'],['dormeur','Paresseux'],['joueur','Joueur'],['bagarreur','Bagarreur'],['timide','Timide'],['curieux','Curieux'],['vedette','Vedette']],CERV={},BOL=[1.2*EK,1.05*EK],COI=[-1.1*EK,.85*EK],LIT=[[.5,-.95],[-2,-.15],[1.05,0],[.1,-.1],[-.35,1.95],[.9,2],[-.2,1.1],[1.9,.35],[-1.5,-.6],[.35,.75],[.05,-1.75],[-1.1,1.95]].map(p=>[p[0]*EK,p[1]*EK]);
-const caraM=m=>{let h=7;for(const c of m.id)h=(h*31+c.charCodeAt(0))%99991;return CARA[h%7]};
+const caraM=m=>{const p=PERSO[persoK(m.k)];return[p.base,p.n]};
 function cerveau(m){let b=CERV[m.id];if(!b)b=CERV[m.id]={x:.45+(R()-.5)*.5,z:-1.9*EK,ry:0,act:'explore',faim:R()*.7,som:R()*.55,ennui:.3+R()*.6,seul:R()*.7,rel:{},vu:[],toi:0,saut:0,neuf:1,c:caraM(m)[0]};b.m=m;return b}
 const nomV=b=>SP[b.m.k].n;
 /* ce que fait chaque famille d’enclos */
@@ -217,9 +217,9 @@ function tapVie(p){if(zoom<.43)return false;let b=null,bd=.55,E=null;for(const e
 function toucheV(b,E){const n=performance.now();b.tapN=n-(b.tapT||0)<2600?(b.tapN||0)+1:1;b.tapT=n;const v=(h,p=1)=>SON.voix(b.m.k,h,{v:.8,st:stage(b.m.l),p}),tou=c=>VFX.e('etincelle',7,milieu(b,E),1.4,[c,'#ffffff'],{r:.25,vie:.6,t:[.14,.03]});
  if(b.act==='charge')return true;if(b.act==='boude'){gst(b,'hoche');v('colere');return true}
  if(b.sc&&b.sc.l.length>1){for(const q of b.sc.l)gst(q,'saut',1.3);tou(coulB(b));v('content');buzz(12);return true}
- if(b.dodo){if(b.tapN<2){gst(b,'hoche',.8);v('dort');return true}stopV(b);b.som=.35;b.toi-=.2;gst(b,'recul');v('peur');lanceV('explore',b,E);return true}
+ bulleV(b,E,b.dodo?b.tapN<2?'h':'t':b.tapN>4?'t':'n',b.dodo&&b.tapN>1?{t:'Hé ! Je dormais !'}:{});if(b.dodo){if(b.tapN<2){gst(b,'hoche',.8);v('dort');return true}stopV(b);b.som=.35;b.toi-=.2;gst(b,'recul');v('peur');lanceV('explore',b,E);return true}
  if(b.tapN>(b.c==='bagarreur'?4:6)){b.tapN=0;b.toi=-.5;lanceV('charge',b,E);buzz([40,30,60]);return true}
- b.toi=Math.min(1,b.toi+.18);b.seul=Math.max(0,b.seul-.2);tou('#ffb8d0');buzz(15);if(b.faim>.8){lanceV('mange',b,E);v('salut');return true}if(b.act!=='calin'){stopV(b);b.cap=yVis(b,E);const g=lanceV('calin',b,E);g.g=(function*(){gst(b,b.c==='timide'?'recul':'content');yield*att(.9);yield*SCV.calin(b,E)})()}else gst(b,'content');v('content');return true}
+ b.toi=Math.min(1,b.toi+.18);b.seul=Math.max(0,b.seul-.2);tou('#ffb8d0');buzz(15);if(b.faim>.8){lanceV('mange',b,E);v('salut');return true}if(b.act!=='calin'){stopV(b);b.cap=yVis(b,E);const g=lanceV('calin',b,E);g.g=(function*(){gst(b,b.c==='timide'?'recul':'content');yield*att(.9);yield*SCV.calin(b,E)})()}else gst(b,b.tapN%2?PERSO[persoK(b.m.k)].g:'content');v('content');return true}
 /* ---------- le coin fixe de chaque enclos : mare, lave, bobine, anneau, piste… ---------- */
 function coinF(g,k){const f=FAM[k],[X,Z]=COI,A=(...a)=>g.add(obj(...a)),ro=(n,r,c,s=.2,y=.36)=>{for(let i=0;i<n;i++){const a=i/n*6.283;A(GE.rock,mm(c[i%c.length]),[X+Math.sin(a)*r,y,Z+Math.cos(a)*r],[s*(1+.25*Math.sin(i*2.3)),s*.7,s],[i,a,0])}};
  if(f==='eau'){const c={4:['#2fa8ea','#7ad8ff',['#a8b0b8','#8a949e','#c4ccd0']],37:['#8ae0f8','#ffffff',['#ffffff','#e8f4ff']],42:['#ff9a2a','#ffd07a',['#ffe8c0','#ff7a4a']],50:['#1fb0c8','#8af0ea',['#f0d8a0','#e4c080','#ff9a8a']]}[k];ro(13,1,c[2],.19);A(GE.cyl,mm(c[0],{roughness:.08}),[X,.325,Z],[.96,.03,.96]);A(GE.cyl,mm(c[1],{roughness:.05}),[X-.25,.343,Z-.22],[.34,.01,.2]);A(GE.cyl,mm(c[1],{roughness:.05}),[X+.36,.343,Z+.3],[.2,.01,.12]);
