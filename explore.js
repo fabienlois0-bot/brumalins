@@ -57,10 +57,10 @@ function feuilleE(){const g=new THREE.Group();g.add(obj(GE.box,mm('#7a5030'),[0,
 function finExp(){if(!EXP)return;sc.remove(EXP.g);EXP.g.traverse(o=>{if(o.geometry&&!Object.values(GE).includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.isMeshStandardMaterial&&o.material.map)o.material.map.dispose()});EXP=null}
 /* le lieu : trois matières au sol et cinq objets, en cercle autour de toi */
 function explorer(q){finExp();noAR=true;ob='';const c=cible&&SP[cible.k];let P=q||(c&&c.pl&&c.pl[0])||null;if(!P&&c&&c.ob)P=Object.keys(LIEUX).find(k=>LIEUX[k].includes(c.ob[0]));if(!P){const L=Object.keys(LIEUX);P=L[Math.floor(CR.hs(S.mon.length,Math.floor(Date.now()/VIDE),4)*L.length)]}
- pl=P;ma=LIEUX[P][0];setEnv(P,ma);const l=LIEUX[P].slice(1).map(o=>({ob:o,ma:PROP[o][0],g:objetE(o),h:.8})),M=Object.keys(OU).filter(m=>OU[m].includes(P)&&m!==ma).slice(0,3);M.forEach((m,i)=>l.splice(i*2+1,0,{ob:'',ma:m,g:plaqueE(m),h:.1}));
+ pl=P;ma=LIEUX[P][0];su='';const h0=Math.floor(Date.now()/VIDE);setEnv(P,ma);const l=LIEUX[P].slice(1).map(o=>({ob:o,ma:PROP[o][0],g:objetE(o),h:.8})),M=Object.keys(OU).filter(m=>OU[m].includes(P)&&m!==ma).slice(0,3);M.forEach((m,i)=>l.splice(i*2+1,0,{ob:'',ma:m,g:plaqueE(m),h:.1}));
  if(c&&!l.some(o=>c.ob?o.ob===c.ob[0]:(c.ma||[]).includes(o.ma))){const o=c.ob&&PROP[c.ob[0]],m=o?o[0]:(c.ma||['pierre'])[0];l.unshift({ob:c.ob?c.ob[0]:'',ma:m,g:o?objetE(c.ob[0]):plaqueE(m),h:o?.8:.1})}
  {const q=Math.floor(Date.now()/VIDE),L=Object.keys(LIEUX);if(!cible&&(S.fm||CR.hs(q,7,2)<.02&&P===L[Math.floor(CR.hs(q,3,8)*L.length)]))l.splice(1,0,{f:1,ob:'',ma:'bois',g:feuilleE(),h:1})}
- const g=new THREE.Group();l.forEach((o,i)=>{const a=yaw+i/l.length*6.2832,d=4.7;o.x=-Math.sin(a)*d;o.z=-Math.cos(a)*d;o.g.position.set(o.x,0,o.z);o.g.rotation.y=a;o.s=0;g.add(o.g)});sc.add(g);EXP={pl:P,l,g,it:null};light(0,-3);key.shadow.needsUpdate=true;
+ l.forEach((o,i)=>{o.su=o.ob&&ENDR[o.ob]?ENDR[o.ob][0]:o.f?'':sujetDe(P,o.ma,CR.hs(h0,i,P.length))});const g=new THREE.Group();l.forEach((o,i)=>{const a=yaw+i/l.length*6.2832,d=4.7;o.x=-Math.sin(a)*d;o.z=-Math.cos(a)*d;o.g.position.set(o.x,0,o.z);o.g.rotation.y=a;o.s=0;g.add(o.g)});sc.add(g);EXP={pl:P,l,g,it:null};light(0,-3);key.shadow.needsUpdate=true;
  H={ph:'scan',t:0,nx:.3,vt:{},ch:0};scanUI();say(cible?invite().replace('à la caméra',''):'Tourne et vise un objet');lieuxUI()}
 function lieuxUI(){const b=$('exl');b.innerHTML=WD.PL.map(x=>'<button data-p="'+x[0]+'"'+(EXP&&x[0]===EXP.pl?' class="on" aria-pressed="true"':'')+'>'+x[1].split(',')[0]+'</button>').join('');b.querySelectorAll('button').forEach(e=>e.onclick=()=>{wake();tone(520,.07);explorer(e.dataset.p)});const o=b.querySelector('.on');if(o)b.scrollLeft=o.offsetLeft-b.clientWidth/2+o.offsetWidth/2}
 function expUI(){const s=mode==='hunt'&&!!H&&H.ph==='scan',v=s&&!!EXP&&!ar;$('exb').hidden=!(v||s&&(PHO||FILM));$('exl').hidden=!v;$('exc').hidden=!v||bloque||!navigator.mediaDevices;$('exs').textContent=PHO||FILM?'Filmer ailleurs':'Filmer'}
@@ -69,9 +69,9 @@ function explF(dt,t){const E=EXP;let b=null,bd=.23,n=null,nd=9;const f=V(0,0,0);
  for(const o of E.l){const k=(o===b?1.08+Math.sin(t*14)*.03*Math.min(1,H.ch*2):1)*(o.fait?.86:1)*o.s;o.g.scale.setScalar(k)}
  if(b!==E.it){E.it=b;H.ch=0;$('vise').classList.toggle('on',!!b);$('lieu').hidden=!b}
  if(!b){if(n&&Math.abs(nd)>.3){$('arr').style.display='';$('arr').setAttribute('transform','rotate('+(nd>0?180:0)+')')}else if(!n&&!E.fini){E.fini=1;say('Change de lieu !')}return}
- const p=H.ch;H.ch+=dt/1.15;ma=b.ma;ob=b.ob;pl=E.pl;surF=!!b.f;vrai=!!ob;if(Math.floor(p*6)!==Math.floor(H.ch*6)||!p)jauge();if(p<.45&&H.ch>=.45&&!surF)prepare();if(Math.floor(p*4)!==Math.floor(H.ch*4))tone(330+H.ch*300,.05,'sine');if(H.ch<1)return;
+ const p=H.ch;H.ch+=dt/1.15;ma=b.ma;ob=b.ob;su=b.su;pl=E.pl;surF=!!b.f;vrai=!!ob;if(Math.floor(p*6)!==Math.floor(H.ch*6)||!p)jauge();if(p<.45&&H.ch>=.45&&!surF)prepare();if(Math.floor(p*4)!==Math.floor(H.ch*4))tone(330+H.ch*300,.05,'sine');if(H.ch<1)return;
  if(b.f){S.fm=1;save();surF=false;jingle([392,523,659,784,1047]);buzz([30,40,90]);return papier()}
- b.fait=1;$('vise').classList.remove('on');const s=cible&&SP[cible.k],bon=s?(s.ma||[]).includes(ma)||s.ob&&s.ob[0]===ob||!s.ma&&!s.ob:occupe()&&spawns().length>0,N=ob?obO()[1]:matN();
+ b.fait=1;$('vise').classList.remove('on');const s=cible&&SP[cible.k],bon=s?plait(cible.k):occupe()&&spawns().length>0,N=ob?obO()[1]:matN();
  if(bon){H.ph='trouve';H.t=0;$('vise').hidden=true;expUI();say(N+' : ça bouge !');buzz([20,60,20]);jingle([330,415])}else{E.it=null;H.ch=0;$('lieu').hidden=true;say(fouille()?'Déjà fouillé !':N+' : rien ici');tone(240,.2,'sine',150)}}
 /* un vrai objet, avec l’appareil photo du téléphone : marche aussi dans l’application Claude */
 function finFilm(){if(!FILM)return;const v=$('vid');v.pause();v.loop=false;v.removeAttribute('src');v.load();URL.revokeObjectURL(FILM);FILM=''}

@@ -14,7 +14,7 @@ function labCadM(){if(!labCad)return;labCad.className='lab '+(cadPret()?'go':'')
 /* Vive le vent, air de 1857 */
 const chantN=()=>{const M=[[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,4]];let a=0;for(const[f,d]of M){tone(f,d*.17,'triangle',f,.12,a);tone(f*2,d*.12,'sine',f*2,.04,a);a+=d*.19}};
 const CADO=[()=>don('drakoel',5),()=>lotN(0,0,0,3),()=>don('mammoroc',4),()=>don('bonhombre',4),()=>lotN(0,400,5,0),()=>don('loupolaire',4),()=>don('croquadeau',4),()=>lotN(500,300,0,0),()=>lotN(0,0,5,2),()=>don('sapinistre',4)];
-function lotN(e,f,a,o){S.sh+=e;S.fo+=f;S.gl[1]+=a;S.gl[2]+=o;return{e:8,im:'',h:'Ton cadeau',p:[e&&'+'+e+' éclats',f&&'+'+f+' nourriture',a&&'+'+a+' globes d’argent',o&&'+'+o+' globes d’or'].filter(Boolean).join('<br>')}}
+function lotN(e,f,a,o){S.sh+=e;S.fo+=f;S.gl[1]+=a;S.gl[2]+=o;return{e:8,im:'',h:'Ton cadeau',p:[e&&'+'+e+' éclats',f&&'+'+f+' nourriture',a&&'+'+a+' cartes d’argent',o&&'+'+o+' cartes d’or'].filter(Boolean).join('<br>')}}
 function don(k,l){const n=!vu(k),m=nouveau(k,l),d=ajoute(m);xp(12*SP[k].r);return{e:SP[k].e,im:pic(k,stage(l),0),h:SP[k].n,p:'<i class="ra" style="--r:'+RC[SP[k].r]+'"></i>'+RAR[SP[k].r]+(n?', nouvelle espèce':'')+'<br>'+SP[k].d+'<br>'+d}}
 function cadeau(){if(!cadPret())return pop(5,'','Joyeux Noël !','Prochain cadeau demain.',[['Super',ferme]]);const i=S.cadn||0;S.cad=jour();S.cadn=i+1;const c=CADO[i%CADO.length]();save();chantN();buzz([30,60,30,60,80]);const p=V(HUB[0],2,HUB[1]);for(const q of['#ff3a4a','#ffd23a','#3ab8ff','#ffffff'])burst(p,q,16,5,.3);labCadM();
  const f=()=>pop(c.e,c.im,c.h,c.p,[['Merci !',home]]);setTimeout(()=>{if(mode==='home')f();else home()},900)}

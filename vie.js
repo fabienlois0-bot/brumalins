@@ -67,7 +67,7 @@ const jette=g=>{if(g.parent)g.parent.remove(g);g.userData.mats.forEach(m=>m.disp
 /* de près, les vignettes laissent la place à de vrais modèles animés */
 function pres(){if(zoom<.72){if(DDD.size){for(const[b,g]of DDD){jette(g);b.g=null}DDD.clear()}return}
  const e=ENC.map(e=>[Math.hypot(e.c[0]-cx,e.c[1]-cz),e]).filter(x=>x[0]<6.5).sort((a,b)=>a[0]-b[0]).slice(0,2).flatMap(x=>x[1].l).slice(0,slow>30?3:6);for(const[b,g]of DDD)if(!e.includes(b)){jette(g);b.g=null;DDD.delete(b)}
- if(dg||vol||elan.x||elan.z)return;const b=e.find(q=>!q.g);if(!b)return;const m=b.m,g=make(m.k,stage(m.l),{lo:1,t:tq(m)}),x=new THREE.Box3().setFromObject(g),z=x.getSize(V(0,0,0));b.sc=1.55/Math.max(z.y,z.x*.8,z.z*.62,.8)*g.scale.x*(1+stage(m.l)*.05);b.ht=Math.min(2.1,(x.max.y)*b.sc/g.scale.x);contourM(g);g.traverse(o=>{o.castShadow=o.receiveShadow=false});g.userData.v=1;city.add(g);b.g=g;DDD.set(b,g)}
+ if(dg||vol||elan.x||elan.z)return;const b=e.find(q=>!q.g);if(!b)return;const m=b.m;if(b.w!==2){if(!b.w){b.w=1;CR.prep(m.k,stage(m.l)).then(()=>b.w=2)}return}const g=make(m.k,stage(m.l),{lo:1,t:tq(m)}),x=new THREE.Box3().setFromObject(g),z=x.getSize(V(0,0,0));b.sc=1.55/Math.max(z.y,z.x*.8,z.z*.62,.8)*g.scale.x*(1+stage(m.l)*.05);b.ht=Math.min(2.1,(x.max.y)*b.sc/g.scale.x);contourM(g);g.traverse(o=>{o.castShadow=o.receiveShadow=false});g.userData.v=1;city.add(g);b.g=g;DDD.set(b,g)}
 const DRX=Math.cos(YAW),DRZ=-Math.sin(YAW);
 function vieF(dt,t){const D=Math.min(dt,.12),far=zoom<.2;if(far){for(const e of ENC)for(const b of e.l){b.bs.visible=false;poseM(b,e,t,D)}return}
  vieT+=dt;if(vieT>.3){vieT=0;pres();calmeF()}
