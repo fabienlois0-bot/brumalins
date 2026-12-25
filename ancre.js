@@ -11,8 +11,8 @@ const ANC=(()=>{
  const tf=()=>Math.tan(fov*Math.PI/360),ray=(u,w,o)=>{const k=tf();return o.set((2*u/W-1)*k*W/Hs,(1-2*w/Hs)*k,-1)};
  const proj=(d,q,o)=>{v.copy(d).applyQuaternion(qi.copy(q).invert());if(v.z>-.05)return null;const k=tf();o[0]=(v.x/-v.z/(k*W/Hs)+1)*W/2;o[1]=(1-v.y/-v.z/k)*Hs/2;return o};
  /* image de la caméra, telle qu’elle est à l’écran, en petit et en gris */
- function saisit(e,w,h){const hs=Math.min(230,Math.round(W*innerHeight/innerWidth/2)*2);if(!c||hs!==Hs){Hs=hs;c=document.createElement('canvas');c.width=W;c.height=Hs;x=c.getContext('2d',{willReadFrequently:true});A=B=null;raw=null}
-  const s=Math.max(innerWidth/w,innerHeight/h),cw=innerWidth/s,ch=innerHeight/s;x.drawImage(e,(w-cw)/2,(h-ch)/2,cw,ch,0,0,W,Hs);const d=x.getImageData(0,0,W,Hs).data,t=raw||new Float32Array(W*Hs);raw=t;for(let i=0,j=0;j<t.length;i+=4,j++)t[j]=d[i]*.3+d[i+1]*.6+d[i+2]*.1;return pyra(t)}
+ function saisit(e,w,h){const hs=Math.min(230,Math.round(W*HTE/LGE/2)*2);if(!c||hs!==Hs){Hs=hs;c=document.createElement('canvas');c.width=W;c.height=Hs;x=c.getContext('2d',{willReadFrequently:true});A=B=null;raw=null}
+  const s=Math.max(LGE/w,HTE/h),cw=LGE/s,ch=HTE/s;x.drawImage(e,(w-cw)/2,(h-ch)/2,cw,ch,0,0,W,Hs);const d=x.getImageData(0,0,W,Hs).data,t=raw||new Float32Array(W*Hs);raw=t;for(let i=0,j=0;j<t.length;i+=4,j++)t[j]=d[i]*.3+d[i+1]*.6+d[i+2]*.1;return pyra(t)}
  function flou(s,w,h){const t=new Float32Array(w*h),o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=y*w+i;t[k]=(s[k-(i?1:0)]+2*s[k]+s[k+(i<w-1?1:0)])*.25}for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=y*w+i;o[k]=(t[k-(y?w:0)]+2*t[k]+t[k+(y<h-1?w:0)])*.25}return o}
  function pyra(s){const L=[{w:W,h:Hs,d:flou(s,W,Hs)}];for(let l=1;l<3;l++){const a=L[l-1],w=a.w>>1,h=a.h>>1,d=new Float32Array(w*h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=y*2*a.w+i*2;d[y*w+i]=(a.d[k]+a.d[k+1]+a.d[k+a.w]+a.d[k+a.w+1])*.25}L.push({w,h,d})}return L}
  const lit=(I,X,Y)=>{const i=X|0,j=Y|0,a=X-i,b=Y-j,k=j*I.w+i,d=I.d;return(d[k]*(1-a)+d[k+1]*a)*(1-b)+(d[k+I.w]*(1-a)+d[k+I.w+1]*a)*b};

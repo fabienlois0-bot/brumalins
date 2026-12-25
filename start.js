@@ -1,5 +1,5 @@
 /* ce qui change, montré une fois après chaque mise à jour */
-var NOUV=['Mise à jour 6 · 25 décembre',[[fru(0),'Fini le scan : <b>promène un fruit</b>, le monstre sort du décor'],[PIC.coeur('#ff5a8a'),'Chaque monstre a <b>ses propres gestes</b>'],[IC.star,'<b>Évolutions</b> bien plus stylées, sosies refaits'],[PIC.sac(),'Île <b>géante</b> : appui long pour tout déplacer'],[GENS,'Ton zoo attire des <b>visiteurs</b>']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
+var NOUV=['Mise à jour 7 · 25 décembre',[[PIC.coeur('#ff5a8a'),'Chaque monstre a <b>sa propre voix</b>'],[fru(0),'<b>Tends l’oreille</b> : tu l’entends bouger là où il se cache'],[IC.star,'Un son différent pour <b>chaque rareté</b>'],[PIC.sac(),'La caméra <b>remplit tout l’écran</b>'],[GENS,'Enclos réparés : les monstres <b>arrivent proprement</b>']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
 function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['C’est parti',()=>{}]])}
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];
