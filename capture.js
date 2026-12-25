@@ -1,0 +1,144 @@
+/* ================ la capture : on lance la carte pour de vrai, elle tombe, elle bouge une, deux, trois fois ================ */
+const GR0=9,TV0=.8,FINT=[0,1.3,1.5,1.8,2.1,2.7,3.3];let effet0=0;
+/* le doigt a dessiné une boucle : la carte part en courbe */
+function courbe(h){let s=0,p=null;for(let i=1;i<h.length;i++){const x=h[i][0]-h[i-1][0],y=h[i][1]-h[i-1][1];if(Math.hypot(x,y)<3)continue;const a=Math.atan2(y,x);if(p!=null)s+=Math.atan2(Math.sin(a-p),Math.cos(a-p));p=a}return Math.abs(s)>3.6?Math.sign(s):0}
+const centre=()=>{const a=H.pen||0;return mon.position.clone().add(V(-Math.sin(H.y)*H.mc*Math.sin(a),H.mc*Math.cos(a),-Math.cos(H.y)*H.mc*Math.sin(a)))};
+/* v : vitesse du doigt en hauteurs d’écran par seconde ; ex, ey : là où il lâche ; pe : penchant du geste.
+   La carte suit le geste et la gravité. Rien ne la ramène vers le monstre. */
+function envoie(v,ex,ey,pe){if(!H||H.st!=='pret'||!S.gl[H.q])return;if(v<.8){say('Lance plus fort !');tone(200,.08,'sine',150,.06);return}
+ const no=novice(),C=centre(),q=C.clone().project(cam),ty=(1-q.y)/2*innerHeight;let X=(ex+clamp(pe,-3,3)*.85*(ey-ty))/innerWidth*2-1,f=Math.pow(v/2.4,.22);if(no){X=q.x+(X-q.x)*.4;f=1+(f-1)*.45}f=clamp(f,.55,1.6);
+ S.gl[H.q]--;S.lan=(S.lan||0)+1;save();const a=H.gb.position.clone(),b=V(X,q.y,q.z).unproject(cam),u=b.clone().sub(a),L=u.length();u.divideScalar(L);const U=V(0,1,0).applyQuaternion(cam.quaternion);U.addScaledVector(u,-U.dot(u)).normalize();
+ H.v0={a,u,U,W:u.clone().cross(U),L,f,t:0,e:no?0:effet0};effet0=0;H.st='vol';H.s=0;tone(240,.32,'sine',760,.1);tone(900,.2,'sawtooth',300,.02);buzz(12);glUI();say('');$('lhi').hidden=true;
+ const B=new THREE.Box3().setFromObject(mon),c=Math.abs(Math.cos(H.y)),s=Math.abs(Math.sin(H.y));H.hw=clamp((c*(B.max.x-B.min.x)+s*(B.max.z-B.min.z))*.42,.3,1.35)}
+const volP=t=>{const v=H.v0,s=v.L*v.f*t/TV0,y=.5*GR0*t*(TV0*v.f-t),x=v.e*1.15*Math.sin(Math.PI*Math.min(1,s/v.L));return v.a.clone().addScaledVector(v.u,s).addScaledVector(v.U,y).addScaledVector(v.W,x)};
+function rate(m,k=1){const v=H.v0;H.st='rate';H.s=0;H.sol=Math.min(H.sk+.12,H.gb.position.y-.1);H.v=v.u.clone().multiplyScalar(v.L*v.f/TV0*k).addScaledVector(v.U,.5*GR0*TV0*v.f-GR0*v.t);say(m)}
+function attrape(dt,t){H.s+=dt;const C=centre(),p=H.gb&&H.gb.position,st=H.st,no=novice();
+ /* la créature bouge, saute ou crie : à toi de choisir le moment */
+ if(st==='pret'||st==='vol'){H.mv-=dt;if(H.mv<0&&st==='pret'){const x=R();if(x<.4)H.y1=(H.dy>.02?-1:H.dy<-.02?1:R()<.5?-1:1)*(.07+R()*.09)*H.pt;else if(x<.75)H.sa=.001;else{H.cr=.75+SP[H.kk].r*.07;tone(300+R()*200,.3,'sawtooth',140,.05)}H.mv=(H.ap?3.2:2-SP[H.kk].r*.13)+R()*2.2}H.dy+=(H.y1-H.dy)*Math.min(1,dt*3);if(H.sa){H.sa+=dt*1.5;H.h=Math.sin(Math.min(1,H.sa)*3.14)*.85*H.pt;if(H.sa>=1){H.sa=0;H.h=0}}}
+ H.cr=Math.max(0,(H.cr||0)-dt);mon.userData.att+=((H.cr>0?1:0)-(mon.userData.att||0))*Math.min(1,dt*10);
+ const k=1-(H.t*.5%1)*.86;H.an.visible=st==='pret'||st==='vol';H.an.position.copy(C).lerp(cam.position,.12);H.an.quaternion.copy(cam.quaternion);H.an.scale.setScalar(H.R*.88);H.ai.scale.setScalar(k);const pb=proba(H.kk);H.ai.material.color.set(pb>.5?'#6cff5a':pb>.25?'#ffe03a':pb>.12?'#ff9a2a':'#ff4a3a');
+ if(!p)return;const sc0=.15+.11*H.pt;
+ if(st==='pret'){const o=V(0,-.53,-1.35),tk=dg&&dg.b;if(tk){o.x=(dg.x/innerWidth*2-1)*.81*cam.aspect;o.y=Math.max(-.72,(1-dg.y/innerHeight*2)*.81)}else o.y+=Math.sin(t*3)*.012;p.lerp(o.applyMatrix4(cam.matrixWorld),tk?1:Math.min(1,dt*(H.s<.3?60:26)));H.gb.scale.setScalar(.15*Math.min(1,H.s*5+.1));const vx=tk?clamp((dg.x-(H.vx??dg.x))*.05,-.7,.7):0;H.vx=tk?dg.x:null;H.inc=(H.inc||0)+(vx-(H.inc||0))*Math.min(1,dt*12);poseC(H.gb,-.32+Math.sin(t*2.2)*.05,Math.sin(t*1.7)*.12+H.inc*1.2,-.06-H.inc*.6);$('lhi').hidden=!((S.lan||0)<4&&!tk&&H.s>.7)}
+ if(st==='vol'){const v=H.v0;v.t+=dt;const tc=TV0/v.f,s=Math.min(1,v.t/tc);if(v.t>=tc){const c=volP(tc),d=c.clone().sub(C),dx=Math.abs(d.dot(v.W)),dy=d.dot(v.U),of=Math.hypot(dx,dy);p.copy(c);
+   if(H.cr>0&&!no&&dx<H.hw*1.4&&Math.abs(dy)<H.hh){rate('Il a dévié la carte !',-.5);H.v.addScaledVector(v.W,(R()-.5)*3);H.v.y=3.2;tone(150,.2,'sawtooth',90,.1);buzz([15,30,15]);burst(p,'#ffffff',20,5);H.choc=.3}
+   else if(dx<H.hw*(no?1.4:1)+.1&&Math.abs(dy)<Math.max(.4,H.hh*(no?.75:.5)+.1))touche(of,k);
+   else rate(dx<H.hw+.1?dy>0?'Trop fort !':'Trop court !':'À côté !')}
+  else{p.copy(volP(v.t));if(s<.92&&.5*GR0*v.t*(TV0*v.f-v.t)<-H.mc*.85){rate('Trop court !',.6);H.sol=p.y-.02;tone(170,.08,'square',90,.07)}}
+  H.gb.scale.setScalar(.15+.11*s*H.pt);poseC(H.gb,-1.05,v.e*s*1.2,-v.t*26);burst(p,GLO[H.q][1],1,.25,.16);if(v.e)burst(p,'#ffe27a',1,.4,.13);return}
+ if(st==='rate'){H.v.y-=GR0*dt;p.addScaledVector(H.v,dt);if(p.y<H.sol&&H.v.y<0){p.y=H.sol;H.v.y*=-.35;H.v.x*=.55;H.v.z*=.55;tone(180,.06,'sine',120,.06)}poseC(H.gb,-1.2,0,H.s*9);H.gb.scale.setScalar(sc0*clamp((1.05-H.s)*5,.01,1));if(H.s>1.05)neuf();return}
+ if(st==='pris')return prisF(dt,t,p);if(st==='chute')return chuteF(dt,t,p);if(st==='tient')return tientF(dt,t,p)}
+/* touché ! Plus le cercle est petit, plus le lancer compte */
+function touche(of,k){const n=of<H.R*k*1.1?k>.68?1:k>.36?2:3:0,C=centre(),r=SP[H.kk].r;H.bn=[1,1.15,1.5,1.9][n]*(H.v0.e?1.3:1);H.nb=n;H.parf=n===3;say((H.v0.e?'Effet ! ':'')+['Touché !','Bien !','Super !','Parfait !'][n]);n?jingle([523,659,784].slice(0,n)):tone(400,.1);buzz(30+n*15);burst(C,'#ffffff',14,5);burst(C,GLO[H.q][1],22,4);if(n>1)burst(C,'#ffe27a',22,6);H.choc=.35+n*.15;H.st='pris';H.s=0;H.a=H.gb.position.clone();H.h1=H.h||0;H.an.visible=false;fxOuvre(r);FX.at=.55;FX.b=1}
+/* 1. le monstre devient lumière et la carte l’avale */
+function prisF(dt,t,p){const u=clamp((H.s-.12)/.6,0,1),e=u*u,C=centre(),c=C.clone().lerp(cam.position,.16).add(V(0,H.hh*.3,0));CR.dissolve(mon,1-u);mon.scale.setScalar(H.ms*(1-e*.8));H.h=H.h1+e*H.hh*.45;p.lerpVectors(H.a,c,clamp(H.s/.3,0,1));H.gb.scale.setScalar((.15+.11*H.pt)*(1+.5*Math.sin(Math.min(1,H.s/.72)*3.14)));poseC(H.gb,-1.05*(1-clamp(H.s/.3,0,1)),0,-H.s*2.2*(1-u));
+ for(let i=0;i<3;i++)burst(C.clone().add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(H.hh)).lerp(p,u*R()),i?i>1?'#ffffff':RC[SP[H.kk].r]:EL[SP[H.kk].e].c,1,.3,.14);if((H.pn=(H.pn||0)-dt)<0){H.pn=.07;tone(420+u*900,.07,'sine',620+u*900,.05)}
+ if(u>=1){mon.visible=false;H.h=0;burst(p,'#ffffff',22,3);tone(130,.12,'square',70,.1);buzz(45);H.st='chute';H.s=0;H.a=p.clone();H.rb=0;H.c1=clamp(H.hh*.95,.95,1.5)/2.18;
+  /* le sort est jeté ici : combien de fois la carte va tenir */
+  const q=Math.pow(proba(H.kk,H.bn),1/3);H.nt=0;H.ok3=0;while(H.ok3<3&&R()<q)H.ok3++;say('');ombreG(H.kk)}}
+const camU=()=>V(0,1,0).applyQuaternion(cam.quaternion),camR=()=>V(1,0,0).applyQuaternion(cam.quaternion);
+/* debout au sol, sur son bord ; a : penchée, o : décalée, z : gonflée, l : en l’air */
+function debout(p,a,o=0,z=1,l=0){const c=H.c1*z,h=1.09*c,w=.76*c,b=mon.position.clone();b.x+=Math.sin(H.y)*.3;b.z+=Math.cos(H.y)*.3;const U=camU(),W=camR(),s=Math.sign(a),A=Math.abs(a);
+ /* elle bascule autour de son coin, pas autour de son centre */
+ const x=s*(w-w*Math.cos(A)+h*Math.sin(A)),y=h*Math.cos(A)+w*Math.sin(A);p.copy(b).addScaledVector(W,x+o).addScaledVector(U,y+l);H.gb.scale.setScalar(c);poseC(H.gb,0,0,-a)}
+/* 2. elle tombe et rebondit */
+function chuteF(dt,t,p){const T=.85,u=Math.min(1,H.s/T),r=SP[H.kk].r,n=7.5625,d=2.75,b=u<1/d?n*u*u:u<2/d?n*(u-1.5/d)*(u-1.5/d)+.75:u<2.5/d?n*(u-2.25/d)*(u-2.25/d)+.9375:n*(u-2.625/d)*(u-2.625/d)+.984375;debout(p,(1-u)*.5*Math.sin(u*9));const g=p.clone();p.copy(H.a).lerp(g,Math.min(1,u*2.2));p.y=H.a.y+(g.y-H.a.y)*b;FX.at=1;
+ const m=[1/d,2/d,2.5/d];while(H.rb<3&&u>=m[H.rb]){tone(170-H.rb*20,.09,'square',80,.09/(H.rb+1));buzz(30-H.rb*9);H.choc=.16/(H.rb+1);burst(g.clone().addScaledVector(camU(),-1.09*H.c1),'#e8dcc8',9-H.rb*3,1.8,.15);H.rb++}
+ if(u>=1){H.st='tient';H.s=0;pepins(0)}}
+/* 3. une fois… deux fois… trois fois. Il peut ressortir à chaque fois */
+function tientF(dt,t,p){const r=SP[H.kk].r,T=1.3+r*.04,s=H.s-.6,i=Math.floor(s/T),u=(s/T-i)*T,D=.62;let a=0,o=0,z=1,l=r>5?.3*Math.min(1,H.s)+Math.sin(t*2)*.05:0;FX.kt=Math.min(3,H.nt)/3;
+ if(s>0&&i<3){if(H.nt<=i){H.nt=i+1;FX.b=1;FX.s++;H.bc=0;secoue(i,r);if(i>=H.ok3)H.sort1=1}const w=Math.min(1,u/D);if(u<D){a=Math.sin(w*12.566)*(1-w*.55)*(.3+r*.02+i*.05);o=Math.sin(w*12.566)*.05;l+=Math.abs(Math.sin(w*12.566))*.04;if(R()<dt*30)burst(p.clone().addScaledVector(camR(),(R()-.5)*1.6*H.c1).addScaledVector(camU(),(R()-1)*1.0*H.c1),R()<.5?RC[r]:EL[SP[H.kk].e].c,1,.7,.13)}
+  else{/* le silence, le cœur qui bat */if(H.bc<2&&u>D+.14+H.bc*.2){H.bc++;tone(58,.13,'sine',42,.2);buzz(9);z=1.02}
+   if(H.sort1){const q=(u-D)/.42;z=1+q*q*.35;a=(R()-.5)*.12*q;if(R()<.6)burst(p,'#ffffff',1,2,.16);if(q>=1){H.sort1=0;debout(p,0);pepins(i,1);return libere(p)}}else if(u>D+.12&&H.pp!==i+1){H.pp=i+1;pepins(i+1);tone(520+i*130,.12,'triangle',560+i*130,.09)}}}
+ debout(p,a,o,z,l);if(s>3*T-.1&&H.ok3>2)clos(p)}
+/* le bruit et la force de chaque secousse, selon la rareté */
+function secoue(i,r){const n=i+1;tone(150+i*35,.12,'square',90,.1);tone(150+i*35,.12,'square',90,.08,.16);buzz([30+i*15,60,20+i*15]);H.choc=.05*r*n/2;
+ if(r===2)tone(700+i*120,.25,'sine',1100+i*150,.05,.05);if(r===3)[1568,2093,2637].forEach((f,j)=>tone(f+i*90,.3,'sine',f*.98,.045,j*.05));if(r===4){tone(90,.5,'sawtooth',38,.12);tone(2400,.12,'sawtooth',200,.05)}if(r===5)[392,494,587,784].slice(0,2+i).forEach((f,j)=>tone(f,.6,'triangle',f,.07,j*.05));if(r===6){tone(46+i*8,1,'sawtooth',110+i*40,.09);tone(880,.8,'sine',110,.05)}}
+/* il sort : la carte éclate */
+function libere(q){const p=q.clone(),r=SP[H.kk].r;H.st='libre';H.s=0;mon.visible=true;say(['Il est ressorti !','Raté de peu !','Oh non, si près !'][clamp(H.ok3,0,2)]);tone(420,.3,'sawtooth',110,.08);tone(120,.2,'square',60,.1);buzz([40,30,40]);burst(p,'#ffffff',26,5);burst(p,GLO[H.q][1],16,4);H.choc=.5;eclats(p,GLO[H.q][1]);if(H.gb)vide(H.gb);H.gb=null;H.w=[H.an];FX.at=0;FX.kt=0;setTimeout(()=>{if(H&&H.st!=='tient')$('sus').hidden=true},700)}
+/* 4. c’est fermé : le final dépend de la rareté */
+function clos(p){const r=SP[H.kk].r;H.st='clos';H.ph='win';H.t=0;H.p1=p.clone();FX.f=.0001;FX.b=1;FX.kt=1;tone(1200,.05,'square',500,.12);buzz([20,30,90]);H.choc=.15*r;$('sus').hidden=true;$('gl').hidden=true;burst(p,'#ffe27a',30,5);burst(p,RC[r],24,6);burst(p,'#ffffff',14,3);
+ jingle([[],[523,659,784],[523,659,784,1047],[587,740,880,1175],[440,554,659,880,1109],[523,659,784,1047,1319,1568],[392,523,659,784,1047,1319,1568,2093]][r]);if(r>3)tone(70,.9,'sawtooth',35,.12);if(r>4)[262,330,392,523].forEach(f=>tone(f,1.6,'triangle',f,.06,.5));if(r>5)[131,196,262,392,523,784].forEach(f=>tone(f,2.4,'sine',f*1.005,.05,.9));annC(r)}
+function annC(r){const b=$('atr');b.textContent=['','Attrapé !','Attrapé !','Attrapé !','Épique !','Légendaire !','Mythique !'][r];b.style.setProperty('--r',RC[r]);b.className='r'+r;b.hidden=false}
+/* la carte s’élève, tourne et vient vers toi */
+function closF(dt,t){const r=SP[H.kk].r,u=clamp(H.t/FINT[r],0,1),p=H.gb.position;H.s+=dt;const e=u*u*(3-2*u),q=clamp((u-.55)/.45,0,1);const l=e*(.5+r*.08);debout(p,0,0,1+.12*Math.sin(Math.min(1,u*5)*3.14),l);p.lerp(cam.position,q*q*.55);poseC(H.gb,0,e*Math.PI*2*(1+Math.floor(r/2)),0);if(R()<dt*30)burst(p.clone().add(V((R()-.5)*1.4,(R()-.5)*1.6,0)),R()<.5?'#ffe27a':RC[r],1,.6,.15);
+ if(u>=1){H.ph='end';H.st='fini';vide(H.gb);H.gb=null;$('atr').hidden=true;burst(p,'#ffffff',20,3);caught()}}
+/* les trois points au-dessus de la carte */
+function pepins(n,x){const s=$('sus');s.hidden=false;s.style.setProperty('--r',RC[SP[H.kk].r]);[...s.children].forEach((e,i)=>e.className=i<n?'on':x&&i===n?'x':'')}
+/* ---------- on s’approche : la même loupe pour la caméra et pour le décor ---------- */
+const LZ={on:0};
+function loupe(dt){const st=H&&H.st,ok=H&&(H.ph==='catch'||H.ph==='win'),c=ok?{pris:1.15,chute:1.6,tient:1.75+.17*(H.nt||0),clos:1.5}[st]||1:1,w=innerWidth,h=innerHeight;LZ.z=(LZ.z||1)+(c-(LZ.z||1))*Math.min(1,dt*(c>(LZ.z||1)?2.6:7));const z=LZ.z;
+ if(z<1.004){if(LZ.on)finLoupe();return}
+ if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix();const q=(H.gb?H.gb.position:mon?centre():cam.position).clone();if(H.gb||mon){q.project(cam);const x=clamp((q.x+1)/2*w,0,w),y=clamp((1-q.y)/2*h,0,h);if(!LZ.on){LZ.x=x;LZ.y=y}else{LZ.x+=(x-LZ.x)*Math.min(1,dt*8);LZ.y+=(y-LZ.y)*Math.min(1,dt*8)}}LZ.on=1;
+ const j=calm?0:(H.choc||0)*16,x0=clamp(LZ.x-w/z*.5+(R()-.5)*j,0,w-w/z),y0=clamp(LZ.y-h/z*.5+(R()-.5)*j,0,h-h/z);cam.setViewOffset(w,h,x0,y0,w/z,h/z);if(ar||LZ.v){const s=ar?'translate('+((w*z-w)/2-x0*z).toFixed(1)+'px,'+((h*z-h)/2-y0*z).toFixed(1)+'px) scale('+z.toFixed(4)+')':'';LZ.v=ar;for(const i of['vid','pho'])$(i).style.transform=s}}
+function finLoupe(){LZ.on=0;LZ.z=1;if(cam.view){cam.clearViewOffset();size()}if(LZ.v){LZ.v=0;for(const i of['vid','pho'])$(i).style.transform=''}}
+/* ================ une mise en scène par rareté ================ */
+const FXC=`precision highp float;varying vec2 v;uniform float T,K,B,F,A,G,S;uniform vec2 R;
+float h1(float n){return fract(sin(n)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n2(p);p=p*2.03+7.1;a*=.5;}return s;}
+mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}float gs(float d,float w){return exp(-d*d/(w*w));}
+vec3 hu(float a){return .5+.5*cos(6.2831*(a+vec3(0.,.33,.67)));}
+void main(){vec2 p=v;float r=length(p),an=atan(p.y,p.x),k=0.,fo=step(.0005,F),w=0.;vec2 u=p/max(r,.001),g=vec2(p.x,(p.y-G)*3.3);float d=length(g);vec3 c=vec3(0.);
+`,FXS=[,
+/* commun : un rond de poussière et une petite étoile */
+`k=.42*smoothstep(.5,4.5,r);c+=vec3(1.,.95,.85)*exp(-r*1.5)*(.22+.35*K);float n=fb(g*1.6+T*.2);c+=vec3(.95,.88,.74)*gs(d-(1.-B)*2.6,.34)*B*(.4+n);float s=pow(abs(cos(an*3.+T*.4)),50.)*exp(-r*.9);c+=vec3(1.,.94,.78)*s*(.12+.6*K);
+c+=vec3(1.,.95,.82)*(pow(abs(cos(an*5.+T*.25)),6.)*exp(-r*.32)*.55*smoothstep(0.,.5,F)+gs(r-F*6.,.3+F)*(1.-F)*fo);w=.5;`,
+/* peu commun : le vent tourne et une fleur s’ouvre */
+`k=.52*smoothstep(.4,4.4,r);vec2 q=ro(T*.9+2.6/(r+.5))*p;float n=fb(q*1.3);c+=mix(vec3(.2,.7,.3),vec3(.85,1.,.5),n)*smoothstep(.45,.78,n)*exp(-r*.42)*(.35+.6*K+.6*B);
+for(int i=0;i<2;i++){float fi=float(i),pe=pow(abs(cos(an*(4.-fi)+T*(-.2+fi*.42))),.7),R0=(1.1+1.4*K-fi*(.25+.55*K)+F*(1.5-fi*.7)+B*.12)*(.35+.65*pe),fl=smoothstep(.1,-.12,r-R0)*smoothstep(0.,.25,K+F);vec3 pc=fi<.5?mix(vec3(.05,.42,.16),vec3(.5,1.,.3),r/max(R0,.01)):mix(vec3(1.,.9,.35),vec3(1.,.36,.68),smoothstep(.25,.95,r/max(R0,.01)));c=mix(c,pc*1.25,fl*.85);k=max(k,fl*.86);c+=vec3(1.,1.,.8)*gs(r-R0,.05)*.5*smoothstep(0.,.25,K+F);}
+c+=vec3(.9,1.,.6)*gs(r-F*6.5,.3+F)*(1.-F)*fo;w=.6;`,
+/* rare : l’eau gèle, un grand flocon, le givre gagne l’écran */
+`k=.4+.45*smoothstep(.3,4.2,r);c+=vec3(.08,.35,.85)*exp(-r*.5)*(.5+.5*K);float m=smoothstep(.25,-.15,p.y-G);c+=vec3(.2,.68,1.)*m*(.5+.5*sin(d*7.-T*6.))*exp(-d*.45)*(.25+.5*K+B*.8);
+float a6=abs(mod(an+T*.12+3.1416,1.0472)-.5236),R1=.9+2.4*K+F*1.6;vec2 z=r*vec2(cos(a6),sin(a6));float fl=gs(z.y,.032);for(int i=1;i<6;i++){float xi=float(i)*.55;fl+=gs((z.y*.5-(z.x-xi)*.866),.028)*step(xi,z.x+.05)*step(z.y,.52-abs(float(i)-3.)*.1);}c+=vec3(.7,.93,1.)*min(fl,1.3)*smoothstep(R1,R1-.35,r)*(.35+.4*K+B*.6);
+vec2 s=gl_FragCoord.xy/R;float e=min(min(s.x,1.-s.x)*R.x/R.y,min(s.y,1.-s.y)),n=fb(s*vec2(R.x/R.y,1.)*10.),fr=smoothstep(0.,.1,K*.1+B*.03+F*.02-e*(.5+n));c+=vec3(.72,.9,1.)*fr*(.25+.8*n);k=max(k,fr*.6);
+c+=vec3(.7,.95,1.)*gs(r-F*7.,.25+F)*(1.-F)*fo*1.2;w=.8;`,
+/* épique : l’orage violet et la foudre */
+`k=.24+.62*smoothstep(.1,3.3,r);float n=fb(p*.6+vec2(T*.3,-T*.12)),cl=smoothstep(.3,.8,n)*smoothstep(-1.5,2.8,p.y+n);c+=mix(vec3(.2,.06,.4),vec3(.78,.45,1.),n)*cl*(.4+.9*B+.25*K);c+=vec3(.55,.2,1.)*exp(-r*.9)*(.35+.6*K);
+for(int i=0;i<4;i++){float fi=float(i),sd=S*3.17+fi*7.7,on=smoothstep(.12+fi*.14,.55+fi*.1,max(B,F*(1.-F)*3.6))+.55*K*step(.965-.05*K,h1(floor(T*9.)+fi*3.)),y=clamp(p.y/4.2,0.,1.),x=(h1(sd)-.5)*6.*y+((n2(vec2(p.y*1.9+sd,floor(T*16.)))-.5)*1.3+(n2(vec2(p.y*6.+sd,floor(T*16.)))-.5)*.45)*smoothstep(0.,.18,y),q=abs(p.x-x);c+=(vec3(.72,.42,1.)*.05/(q+.02)*exp(-q*.8)+vec3(1.)*smoothstep(.05,.0,q))*step(-.1,p.y)*on;}
+float a=abs(r-1.5-(n2(u*3.5+floor(T*14.))-.5)*.8);c+=vec3(.75,.45,1.)*(.03/(a+.02))*step(h1(floor(T*12.)),.2+.7*K)*(.2+.5*K+B);
+c+=vec3(.85,.6,1.)*gs(r-F*7.5,.2+F)*(1.-F)*fo*1.5+vec3(.7,.35,1.)*pow(abs(cos(an*7.+T*.3)),5.)*exp(-r*.3)*.5*smoothstep(.1,.6,F);w=1.;`,
+/* légendaire : un soleil se lève derrière la carte */
+`k=.18+.56*smoothstep(.2,4.,r);float y=pow(.5+.5*cos(an*7.+T*.5),3.)+pow(.5+.5*cos(an*11.-T*.75),5.);c+=mix(vec3(1.,.5,.08),vec3(1.,.88,.45),exp(-r*.5))*y*exp(-r*.26)*smoothstep(.2,1.5,r)*(.14+.34*K+.2*F);
+float wi=.3+.75*K+B*.4+F*.8;c+=vec3(1.,.8,.38)*gs(p.x,wi)*smoothstep(G-.3,G+.4,p.y)*(.08+.26*K+.12*F)*(.75+.4*n2(vec2(p.x*7.,p.y*1.3-T*4.)));
+float f=fb(u*2.6+vec2(T*.15,-T*1.1)+r*.7),co=smoothstep(0.,.7,f*1.6+.3+K*.65+B*.35+F*.4-r);c+=mix(vec3(1.,.32,.04),vec3(1.,.93,.6),co)*co*.42*(.35+.5*K);
+vec2 e=vec2(p.x*2.1+sin(p.y+T)*.2,p.y*2.1-T*1.6),ei=floor(e),ef=fract(e)-.5;float h=h2(ei);c+=vec3(1.,.82,.4)*smoothstep(.15,0.,length(ef-vec2(sin(T*2.+h*9.)*.25,(h2(ei+3.)-.5)*.5)))*step(.7,h)*(.35+K);
+c+=vec3(1.,.85,.4)*(gs(r-F*8.,.3+F*1.2)+gs(r-F*5.,.12+F*.5))*(1.-F)*fo*1.4;w=1.2;`,
+/* mythique : le ciel se déchire, tout tourne autour de la carte */
+`k=mix(.5,.97,smoothstep(0.,.3,K+F))*smoothstep(-.2,1.2,r+K*2.);vec2 q=ro(2.9/(r+.35)+T*.65)*p;float n=fb(q*1.15),m=fb(q*2.4+4.);vec3 h=hu(n*1.1+r*.12-T*.12);c+=h*smoothstep(.38,.9,n+.3*m)*exp(-abs(r-1.8)*.5)*(.4+1.*K+.7*B);
+float z=1.45+.1*sin(T*2.)+B*.35+F*.6;c+=vec3(1.)*(.03/(abs(r-z)+.025))*(.2+.55*K)+hu(an*.159+T*.2)*.1/(abs(r-z)+.14)*(.3+K);
+for(int i=0;i<2;i++){vec2 e=p*(3.+float(i)*2.5)+float(i)*9.,ei=floor(e);float s=h2(ei);c+=vec3(1.)*smoothstep(.13,0.,length(fract(e)-.5-(vec2(h2(ei+1.),h2(ei+2.))-.5)*.6))*step(.86,s)*(.5+.5*sin(T*3.+s*40.))*(.3+K);}
+float y=p.y-1.5-.4*sin(p.x*1.3+T*.7)-.5*n2(vec2(p.x*1.1,T*.4));c+=hu(p.x*.14+T*.07)*smoothstep(0.,.3,y)*exp(-max(y,0.)*.8)*(.1+.45*K+.3*F)*(.55+.6*n2(vec2(p.x*9.,T)));
+for(int i=0;i<4;i++){float fi=float(i);c+=hu(fi*.21+T*.1)*gs(r-max(0.,F*9.-fi*.9),.2+F*.6)*(1.-F)*fo*1.3;}w=1.6;`],FXE=`
+c*=mix(.5,1.,smoothstep(.2,1.3,r));c=1.-exp(-c*1.25);c+=vec3(1.)*w*exp(-F*11.)*fo;gl_FragColor=vec4(min(c,vec3(1.3))*A,k*A);}`;
+let FX=null;const FXM=[];
+/* une feuille, un cristal, une gemme : chaque facette a sa teinte */
+function facettes(g,cs){if(g.index)g=g.toNonIndexed();const n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i+=3){const k=new THREE.Color(cs[(i/3)%cs.length]);for(let j=0;j<3;j++)c.set([k.r,k.g,k.b],(i+j)*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g}
+const mFX=(o={})=>new THREE.MeshBasicMaterial({side:2,toneMapped:false,transparent:true,...o});
+function runes(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.translate(128,128);x.strokeStyle=x.fillStyle='#fff';x.lineCap='round';for(const[r,l]of[[122,5],[98,3]]){x.lineWidth=l;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}x.lineWidth=4;for(let i=0;i<14;i++){x.save();x.rotate(i*Math.PI/7);x.translate(0,-110);x.beginPath();const q=[[-6,-6],[6,6],[6,-6],[-6,6],[0,-8],[0,8]],a=(i*5)%6,b=(i*3+1)%6;x.moveTo(...q[a]);x.lineTo(...q[b]);x.lineTo(...q[(i*2+3)%6]);x.stroke();x.restore()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const FXP=[,
+ /* commun : des confettis de papier au final */
+ g=>{const G=new THREE.PlaneGeometry(.1,.07),P=[...Array(16)].map((_,i)=>{const m=new THREE.Mesh(G,mFX({color:['#ffffff','#ffd23a','#5ad0ff','#ff8a7a'][i%4]}));m.v=[(R()-.5)*3,2+R()*2.4,R()*6];g.add(m);return m});return(f,T)=>P.forEach((m,i)=>{const t=f.f*1.6;m.visible=f.f>0&&f.f<1;m.position.set(m.v[0]*t,.2+m.v[1]*t-3*t*t,.3);m.rotation.set(T*7+i,T*5+i,i)})},
+ /* peu commun : des feuilles qui montent en vrille */
+ g=>{const s=new THREE.Shape();s.moveTo(0,-.16);s.quadraticCurveTo(.13,0,0,.18);s.quadraticCurveTo(-.13,0,0,-.16);const G=new THREE.ShapeGeometry(s,5),P=[...Array(26)].map((_,i)=>{const m=new THREE.Mesh(G,mFX({color:['#5fd04a','#a8f05a','#2fa04a','#ffe05a','#ff8ab8'][i%5]}));g.add(m);return m});return(f,T,K)=>P.forEach((m,i)=>{const q=i/26,a=q*18.8+T*(1.6+K*1.4),y=((q*3+T*(.35+K*.4))%1)*3.2+f.G,r=.85+.35*Math.sin(i*2.1)-f.b*.25+f.f*(3+i%5);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r*.7);m.rotation.set(a*1.3,a,i+T*2);m.scale.setScalar(f.a*(.5+.6*K)*(1-f.f*.5))})},
+ /* rare : des cristaux de glace poussent, trois à chaque secousse */
+ g=>{const G=facettes(new THREE.OctahedronGeometry(1),['#eafaff','#8ad8ff','#bff0ff','#3a9af0','#d4f4ff','#5ab8f8','#a0e4ff','#2a7fdc']);G.translate(0,.8,0);const P=[...Array(9)].map((_,i)=>{const m=new THREE.Mesh(G,mFX({vertexColors:true,opacity:.95}));const a=[2.6,.5,4.2,1.9,5.2,3.4,.1,2.2,4.8][i],h=.42+((i*7)%5)*.11;m.v=[Math.cos(a),Math.sin(a),h,i];g.add(m);return m});return(f,T,K)=>P.forEach((m,i)=>{const o=clamp(f.n*3+Math.min(3,(1-f.b)*7)-i-(f.n?3:9),0,1),e=o<1?o*(1+1.6*(1-o)):1,F=f.f,[x,z,h]=m.v;m.visible=o>0&&F<1;m.position.set(x*(.95+F*4),f.G-.05+F*2.4*h-F*F*2,z*.55+.15);m.rotation.set(F*7*z,0,-x*.45+F*6*x);const A=Math.min(1,f.a*1.3);m.scale.set(.15*(1-F*.5)*A,h*e*(1-F*.4)*A,.15*(1-F*.5)*A)})},
+ /* épique : trois cercles de runes se referment */
+ g=>{const G=new THREE.PlaneGeometry(1,1),t=runes(),P=[0,1,2].map(i=>{const m=new THREE.Mesh(G,mFX({map:t,color:['#d08aff','#8a6aff','#ff9af0'][i],blending:THREE.AdditiveBlending,depthWrite:false}));g.add(m);return m});return(f,T,K)=>P.forEach((m,i)=>{const o=clamp(f.n+(1-f.b)*2-1-i+(f.n>i+1?1:0),0,1),s=(3.6-i*.55)*(1+.6*(1-o))*(1-f.b*.1)*(f.f?f.f<.25?1-f.f*3:.25+(f.f-.25)*7:1);m.visible=o>0;m.material.opacity=o*.9*(1-f.f*.9)*f.a;m.scale.setScalar(s);m.rotation.set(1.15+Math.sin(T*.9+i*2)*.5*(i?1:.2),Math.sin(T*.7+i*2.1)*.6*(i?1:0),T*(i%2?-1.4:1.1))})},
+ /* légendaire : une couronne d’or se déploie derrière la carte */
+ g=>{const s=new THREE.Shape();s.moveTo(-.09,0);s.lineTo(0,1);s.lineTo(.09,0);const G=new THREE.ShapeGeometry(s),D=facettes(new THREE.OctahedronGeometry(.11),['#fff6c0','#ffc53a','#ffe27a','#c8761a']),P=[...Array(24)].map((_,i)=>{const m=new THREE.Mesh(G,mFX({color:i%2?'#ffc53a':'#fff0a8',depthWrite:false}));g.add(m);return m}),Q=[...Array(10)].map(()=>{const m=new THREE.Mesh(D,mFX({vertexColors:true}));g.add(m);return m});return(f,T,K)=>{P.forEach((m,i)=>{const a=i*Math.PI/12+T*.25,l=(i%2?.55:1.05)*clamp(K*1.15+f.b*.25*K,0,1.5)*(1+f.f*1.2),r=.98+f.f*.5;m.visible=K>.02;m.position.set(Math.cos(a)*r,Math.sin(a)*r,-.4);m.rotation.z=a-Math.PI/2;m.scale.set(1+f.f,l,1);m.material.opacity=f.a*(1-f.f*.35)});Q.forEach((m,i)=>{const a=i*.628-T*(1.1+K*2),r=1.25+Math.sin(T*2+i)*.08+f.f*3.4;m.position.set(Math.cos(a)*r,Math.sin(a)*.38*r+Math.sin(T*1.6+i)*.1+f.f*1.2,Math.sin(a)*r);m.rotation.set(T*2+i,T*3,0);m.scale.setScalar(f.a*(.6+K*.6))})}},
+ /* mythique : sept gemmes tournent, se resserrent et entrent dans la carte */
+ g=>{const G=facettes(new THREE.OctahedronGeometry(.15),['#ffffff','#b8b8c8','#e8e8f4','#787890']),P=['#ff4a5a','#ff9a3a','#ffe45a','#5af08a','#5ad8ff','#7a7aff','#ff7af0'].map(c=>{const m=new THREE.Mesh(G,mFX({vertexColors:true,color:c}));m.c=c;m.h=spr(c,.8,.7);m.h.renderOrder=6;g.add(m,m.h);return m});return(f,T,K)=>P.forEach((m,i)=>{const a=i*.8976+T*(1.2+K*3.2),t=i*.45+T*.15,q=f.f?f.f<.3?1-f.f*3.2:(f.f-.3)*7:1,r=(1.95-K*.6-f.b*.2)*q,x=Math.cos(a)*r,y=Math.sin(a)*r;m.position.set(x,y*Math.sin(t)*.9,y*Math.cos(t));m.rotation.set(T*3+i,T*2,0);m.scale.setScalar(f.a*(1+f.b*.5)*(1-f.f*.6));m.h.position.copy(m.position);m.h.scale.setScalar(f.a*(.7+f.b*.7+K*.3));m.h.material.opacity=.7*(1-f.f)})}];
+function fxOuvre(r){if(FX&&FX.r===r)return;fxFerme();let e=FXM[r];if(!e){const g=new THREE.Group(),u={T:{value:0},K:{value:0},B:{value:0},F:{value:0},A:{value:0},G:{value:-.6},S:{value:0},R:{value:new THREE.Vector2(1,1)}},b=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FXC+FXS[r]+FXE,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));b.position.z=-.9;b.renderOrder=3;b.frustumCulled=false;g.add(b);const m=FXP[r](g);g.traverse(o=>{if(o!==b&&o!==g){o.renderOrder=6;o.frustumCulled=false}});e=FXM[r]={g,u,m,b}}
+ FX={...e,r,a:0,at:1,k:0,kt:0,b:0,f:0,s:Math.floor(R()*50),n:0,T:R()*20,G:-.6,I:[]};sc.add(e.g);fxF(0)}
+function fxFerme(){if(!FX)return;sc.remove(FX.g);FX.I.forEach(i=>sc.remove(i.m));if(FX.o){sc.remove(FX.o);FX.o.material.map.dispose();FX.o.material.dispose()}FX=null}
+/* un fantôme géant du monstre se lève derrière la carte : légendaires et mythiques */
+function ombreG(k){const r=SP[k].r;if(r<5)return;const f=FX;CR.prep(k,0).then(()=>{const i=new Image;i.onload=()=>{if(FX!==f)return;const t=new THREE.Texture(i);t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;const m=f.o=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.7*i.height/i.width),mFX({map:t,color:RC[r],opacity:0,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=4;sc.add(m)};try{i.src=pic(k,0,0)}catch(_){}})}
+function eclats(p,c){if(!FX)return;const s=new THREE.Shape();s.moveTo(0,.12);s.lineTo(.1,-.08);s.lineTo(-.09,-.05);const G=new THREE.ShapeGeometry(s);for(let i=0;i<14;i++){const m=new THREE.Mesh(G,mFX({color:i%3?c:'#ffffff'}));m.renderOrder=6;m.position.copy(p);sc.add(m);FX.I.push({m,v:V((R()-.5)*5,1+R()*3.5,(R()-.5)*5),l:0})}}
+function fxF(dt){const f=FX;if(!f)return;f.T+=dt;const L=Math.min(1,dt*4);f.a+=(f.at-f.a)*Math.min(1,dt*(f.at?5:7));f.k+=(f.kt-f.k)*L;f.b*=Math.exp(-dt*2.6);if(f.f)f.f=Math.min(1,f.f+dt/FINT[f.r]);f.n=H&&H.nt||0;
+ if(!f.at&&f.a<.02&&!f.I.length)return fxFerme();
+ const P=f.g.position;if(H&&H.ph==='end'){P.copy(V(0,.35,-6).applyMatrix4(cam.matrixWorld));f.G=-1.4;f.kt=.8}else if(H&&H.gb&&(H.st==='chute'||H.st==='tient'||H.st==='clos')){const q=H.gb.position;f.G=-1.09*H.c1;H.st==='chute'?P.lerp(q,Math.min(1,dt*14)):P.copy(q)}else if(H&&mon&&H.D)P.copy(centre()),f.G=-(H.mc||.6);
+ f.g.quaternion.copy(cam.quaternion);const u=f.u;u.T.value=f.T%600;u.K.value=f.k;u.B.value=f.b;u.F.value=f.f;u.A.value=f.a;u.G.value=f.G;u.S.value=f.s%60;ren.getDrawingBufferSize(u.R.value);f.m(f,f.T,f.k);
+ if(f.o){const g=f.o;g.position.copy(P).addScaledVector(camU(),.45+f.k*.5).addScaledVector(V(0,0,-1).applyQuaternion(cam.quaternion),.7);g.quaternion.copy(cam.quaternion);g.scale.setScalar(1+f.f*.5);g.material.opacity=f.a*(1-f.f)*(f.k*.3+f.b*.35)}
+ f.I=f.I.filter(i=>{i.l+=dt;i.v.y-=9*dt;i.m.position.addScaledVector(i.v,dt);i.m.rotation.x+=dt*9;i.m.rotation.z+=dt*7;i.m.scale.setScalar(Math.max(.01,1-i.l));if(i.l>1){sc.remove(i.m);i.m.material.dispose();return false}return true})}
+/* il apparaît : on devine tout de suite sa rareté */
+function fxArrive(k){fxOuvre(SP[k].r);FX.k=FX.kt=.35;FX.b=1;FX.at=.9;const f=FX;setTimeout(()=>{if(FX===f&&H&&(H.st==='pret'||H.ph==='show')){f.at=0;f.kt=0}},1500+SP[k].r*120)}
