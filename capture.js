@@ -9,7 +9,7 @@ function envoie(v,ex,ey,pe){if(!H||H.st!=='pret'||!S.gl[H.q])return;if(v<.8){say
  const no=novice(),C=centre(),q=C.clone().project(cam),ty=(1-q.y)/2*innerHeight;let X=(ex+clamp(pe,-3,3)*.85*(ey-ty))/innerWidth*2-1,f=Math.pow(v/2.4,.22);if(no){X=q.x+(X-q.x)*.4;f=1+(f-1)*.45}f=clamp(f,.55,1.6);
  S.gl[H.q]--;S.lan=(S.lan||0)+1;save();const a=H.gb.position.clone(),b=V(X,q.y,q.z).unproject(cam),u=b.clone().sub(a),L=u.length();u.divideScalar(L);const U=V(0,1,0).applyQuaternion(cam.quaternion);U.addScaledVector(u,-U.dot(u)).normalize();
  H.v0={a,u,U,W:u.clone().cross(U),L,f,t:0,e:no?0:effet0};effet0=0;H.st='vol';H.s=0;tone(240,.32,'sine',760,.1);tone(900,.2,'sawtooth',300,.02);buzz(12);glUI();say('');$('lhi').hidden=true;
- const B=new THREE.Box3().setFromObject(mon),c=Math.abs(Math.cos(H.y)),s=Math.abs(Math.sin(H.y));H.hw=clamp((c*(B.max.x-B.min.x)+s*(B.max.z-B.min.z))*.42,.3,1.35)}
+ const B=new THREE.Box3().setFromObject(mon),c=Math.abs(Math.cos(H.y)),s=Math.abs(Math.sin(H.y));H.hw=clamp((c*(B.max.x-B.min.x)+s*(B.max.z-B.min.z))*.42,.3,.62)}
 const volP=t=>{const v=H.v0,s=v.L*v.f*t/TV0,y=.5*GR0*t*(TV0*v.f-t),x=v.e*1.15*Math.sin(Math.PI*Math.min(1,s/v.L));return v.a.clone().addScaledVector(v.u,s).addScaledVector(v.U,y).addScaledVector(v.W,x)};
 function rate(m,k=1){const v=H.v0;H.st='rate';H.s=0;H.sol=Math.min(H.sk+.12,H.gb.position.y-.1);H.v=v.u.clone().multiplyScalar(v.L*v.f/TV0*k).addScaledVector(v.U,.5*GR0*TV0*v.f-GR0*v.t);say(m)}
 function attrape(dt,t){H.s+=dt;const C=centre(),p=H.gb&&H.gb.position,st=H.st,no=novice();
@@ -21,7 +21,7 @@ function attrape(dt,t){H.s+=dt;const C=centre(),p=H.gb&&H.gb.position,st=H.st,no
  if(st==='pret'){const o=V(0,-.53,-1.35),tk=dg&&dg.b;if(tk){o.x=(dg.x/innerWidth*2-1)*.81*cam.aspect;o.y=Math.max(-.72,(1-dg.y/innerHeight*2)*.81)}else o.y+=Math.sin(t*3)*.012;p.lerp(o.applyMatrix4(cam.matrixWorld),tk?1:Math.min(1,dt*(H.s<.3?60:26)));H.gb.scale.setScalar(.15*Math.min(1,H.s*5+.1));const vx=tk?clamp((dg.x-(H.vx??dg.x))*.05,-.7,.7):0;H.vx=tk?dg.x:null;H.inc=(H.inc||0)+(vx-(H.inc||0))*Math.min(1,dt*12);poseC(H.gb,-.32+Math.sin(t*2.2)*.05,Math.sin(t*1.7)*.12+H.inc*1.2,-.06-H.inc*.6);$('lhi').hidden=!((S.lan||0)<4&&!tk&&H.s>.7)}
  if(st==='vol'){const v=H.v0;v.t+=dt;const tc=TV0/v.f,s=Math.min(1,v.t/tc);if(v.t>=tc){const c=volP(tc),d=c.clone().sub(C),dx=Math.abs(d.dot(v.W)),dy=d.dot(v.U),of=Math.hypot(dx,dy);p.copy(c);
    if(H.cr>0&&!no&&dx<H.hw*1.4&&Math.abs(dy)<H.hh){rate('Il a dévié la carte !',-.5);H.v.addScaledVector(v.W,(R()-.5)*3);H.v.y=3.2;tone(150,.2,'sawtooth',90,.1);buzz([15,30,15]);burst(p,'#ffffff',20,5);H.choc=.3}
-   else if(dx<H.hw*(no?1.4:1)+.1&&Math.abs(dy)<Math.max(.4,H.hh*(no?.75:.5)+.1))touche(of,k);
+   else if(dx<H.hw*(no?1.4:1)+.1&&Math.abs(dy)<clamp(H.hh*(no?.75:.5)+.1,.4,no?.9:.5))touche(of,k);
    else rate(dx<H.hw+.1?dy>0?'Trop fort !':'Trop court !':'À côté !')}
   else{p.copy(volP(v.t));if(s<.92&&.5*GR0*v.t*(TV0*v.f-v.t)<-H.mc*.85){rate('Trop court !',.6);H.sol=p.y-.02;tone(170,.08,'square',90,.07)}}
   H.gb.scale.setScalar(.15+.11*s*H.pt);poseC(H.gb,-1.05,v.e*s*1.2,-v.t*26);burst(p,GLO[H.q][1],1,.25,.16);if(v.e)burst(p,'#ffe27a',1,.4,.13);return}
