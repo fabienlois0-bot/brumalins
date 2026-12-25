@@ -1,5 +1,9 @@
+/* ce qui change, montré une fois après chaque mise à jour */
+var NOUV=['Mise à jour 2 · 25 décembre',['Les monstres se <b>cachent</b> : plus ça vibre, plus il est près','Captures plus dures : il se débat, dévie ta carte ou <b>s’enfuit</b>','<b>Nouvelles cartes</b>, et des descriptions n’importe quoi','Tailles réalistes, et bouton <b>RA / 3D</b>','<b>Salle des unions</b> : tu choisis les deux parents','<b>52 types</b>, 24 nouveaux enclos, 62 nouveaux monstres','Une progression bien plus longue']];
+function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['C’est parti',()=>{}]])}
 missionInit();home();requestAnimationFrame(frame);
-if(isNew())pop(1,'','Ton île t’attend !','Suis la main blanche',[['C’est parti',()=>{save();maj();aller(0,2.5,.44,2.6)}]]);else{if(cadPret())aller(HUB[0],HUB[1],.7,2.6);else aller(0,2.5,.44,2);if(window.claude&&!S.es)setTimeout(()=>{if(mode==='home'&&$('pop').hidden)proposeE()},3500)}
+if(isNew())S.nv=NOUV[0];
+if(isNew())pop(1,'','Ton île t’attend !','Suis la main blanche',[['C’est parti',()=>{save();maj();aller(0,2.5,.44,2.6)}]]);else{if(S.nv!==NOUV[0]){S.nv=NOUV[0];save();nouveautes()}if(cadPret())aller(HUB[0],HUB[1],.7,2.6);else aller(0,2.5,.44,2);if(window.claude&&!S.es)setTimeout(()=>{if(mode==='home'&&$('pop').hidden)proposeE()},3500)}
 
 /* l’autorisation de la caméra peut recharger la page : on reprend la chasse */
 try{const t=+sessionStorage.getItem('chasse');retient(0);if(t&&Date.now()-t<12e4){noAR=true;camErr='Allume la caméra';H={ph:'scan'};reprise=true;chasse();reprise=false;noAR=true;$('ar').textContent='Allumer la caméra';scanUI()}}catch(e){}

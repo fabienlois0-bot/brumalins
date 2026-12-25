@@ -32,7 +32,7 @@ const ANC=(()=>{
   if(cal.n%20===0&&cal.a>9e3){const D=cal.a*cal.c-cal.b*cal.b,e=D>1?(cal.d*cal.c-cal.e*cal.b)/D:cal.d/cal.a,g=D>1?(cal.a*cal.e-cal.b*cal.d)/D:0;const l=Math.max(0,Math.min(.2,lag-e*.5));lag=l;if(!api.fige&&cal.c>400){fov=Math.max(50,Math.min(76,2*Math.atan(tf()/(1+Math.max(-.05,Math.min(.05,g*.4))))*180/Math.PI))}for(const k of'abcde')cal[k]*=.4}}
  const api={get S(){return S},get lag(){return lag},get fov(){return fov},get bon(){return bon},get P(){return P},get n(){return pts.length},get vu(){return perdu<4},fige:false,note,quand,
   /* pose l’ancre au point (u, w) de l’écran, de 0 à 1 */
-  pose(u,w){P=[u*W,w*Hs];S=1;pts=[];perdu=0;n0=0;bon=0;T0=null;if(A){coins(30,W*.24);modele()}},
+  pose(u,w){if(!Hs)return;P=[u*W,w*Hs];S=1;pts=[];perdu=0;n0=0;bon=0;T0=null;if(A){coins(30,W*.24);modele()}},
   oublie(){A=B=null;P=null;pts=[];R.length=0;T0=null;api.fige=false},
   /* une nouvelle image ; q est l’orientation du téléphone à cet instant */
   image(e,w,h,q,t){if(!w)return;B=saisit(e,w,h);if(!A||!qa){A=B;qa=q.clone();api.t=t;if(!P)P=[W/2,Hs/2];pts=[];coins(30,W*.24);modele();return}
@@ -47,6 +47,7 @@ const ANC=(()=>{
    if(dans&&pts.length<16&&(perdu<1||n0%4===0)){pts=pts.filter(p=>p[0]>6&&p[1]>6&&p[0]<W-7&&p[1]<Hs-7);coins(30,W*.24*Math.max(.7,Math.min(1.6,S)))}},
   /* direction de l’ancre dans le monde */
   dir(q,o){return ray(P[0],P[1],o).applyQuaternion(q).normalize()},
+  pret:()=>!!Hs&&!!A,
   libre(){return!P||P[0]<W*.28||P[0]>W*.72||P[1]<Hs*.28||P[1]>Hs*.72||perdu>3},
   /* pour les essais */
   _:{reset(l,f){lag=l;fov=f;for(const k in cal)cal[k]=0},W,get Hs(){return Hs}}};return api})();

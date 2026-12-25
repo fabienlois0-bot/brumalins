@@ -72,7 +72,7 @@ function explF(dt,t){const E=EXP;let b=null,bd=.23,n=null,nd=9;const f=V(0,0,0);
  const p=H.ch;H.ch+=dt/1.15;ma=b.ma;ob=b.ob;su=b.su;pl=E.pl;surF=!!b.f;vrai=!!ob;if(Math.floor(p*6)!==Math.floor(H.ch*6)||!p)jauge();if(p<.45&&H.ch>=.45&&!surF)prepare();if(Math.floor(p*4)!==Math.floor(H.ch*4))tone(330+H.ch*300,.05,'sine');if(H.ch<1)return;
  if(b.f){S.fm=1;save();surF=false;jingle([392,523,659,784,1047]);buzz([30,40,90]);return papier()}
  b.fait=1;$('vise').classList.remove('on');const s=cible&&SP[cible.k],bon=s?plait(cible.k):occupe()&&spawns().length>0,N=ob?obO()[1]:matN();
- if(bon){H.ph='trouve';H.t=0;$('vise').hidden=true;expUI();say(N+' : ça bouge !');buzz([20,60,20]);jingle([330,415])}else{E.it=null;H.ch=0;$('lieu').hidden=true;say(fouille()?'Déjà fouillé !':N+' : rien ici');tone(240,.2,'sine',150)}}
+ if(bon)cacher(N);else{const x=fouille()?'':piste();E.it=null;H.ch=0;$('lieu').hidden=true;say(fouille()?'Déjà fouillé !':N+' : rien ici.'+(x?' Des traces mènent vers : '+x.toLowerCase():''));tone(240,.2,'sine',150)}}
 /* un vrai objet, avec l’appareil photo du téléphone : marche aussi dans l’application Claude */
 function finFilm(){if(!FILM)return;const v=$('vid');v.pause();v.loop=false;v.removeAttribute('src');v.load();URL.revokeObjectURL(FILM);FILM=''}
 /* on filme avec la caméra du téléphone : la vidéo devient le décor, l’analyse suit ses images et le monstre en sort */
