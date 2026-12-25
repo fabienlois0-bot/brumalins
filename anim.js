@@ -107,4 +107,4 @@ CR.live=function(g,t){const u=g.userData;if(u.im)return vieux(g,t);const b=u.by,
  const I=u.inner,k=Math.max(.3,o.q),hs=1/Math.sqrt(k);I.scale.set(hs*o.g,k*o.g,hs*o.g);const ry=u.sage?0:1;I.rotation.set(o.rx,o.ry*ry,o.rz);I.position.set(o.x*ry,(u.fl?u.fl+S(T0*1.7)*.09:0)+Math.max(u.fl?-.2:0,o.y),o.z);
  /* galipettes : on tourne autour du ventre, pas autour des pieds */
  if(o.fx||o.fz){Q1.setFromEuler(E1.set(o.fx,0,o.fz));I.quaternion.premultiply(Q1);C1.set(0,L.hc*k,0);C2.copy(C1).applyQuaternion(Q1);I.position.x+=C1.x-C2.x;I.position.y+=C1.y-C2.y;I.position.z+=C1.z-C2.z}
- u.po=o;u.mats.forEach(m=>m.userData.U.uT.value=t)}}
+ u.po=o;CR.NT.value=t;u.mats.forEach(m=>m.userData.U.uT.value=t)}}
