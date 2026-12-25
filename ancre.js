@@ -39,7 +39,7 @@ const ANC=(()=>{
    const dt=Math.max(.008,t-api.t);api.t=t;const o=[0,0],pr=p=>{const d=ray(p[0],p[1],new V3()).applyQuaternion(qa);return proj(d,q,o)?[o[0],o[1]]:null},Pp=pr(P)||P.slice(),ok=[];
    for(const p of pts){const g=pr(p);if(!g)continue;const s=suit(p[0],p[1],g[0],g[1]);if(s)ok.push([g,s])}
    let done=false;if(ok.length>4){const mx=med(ok.map(k=>k[1][0]-k[0][0])),my=med(ok.map(k=>k[1][1]-k[0][1])),L=ok.filter(k=>Math.hypot(k[1][0]-k[0][0]-mx,k[1][1]-k[0][1]-my)<2.4);
-    if(L.length>4&&L.length>ok.length*.45){let ax=0,ay=0,bx=0,by=0;for(const[a,b]of L){ax+=a[0];ay+=a[1];bx+=b[0];by+=b[1]}const n=L.length;ax/=n;ay/=n;bx/=n;by/=n;let u=0,z=0;for(const[a,b]of L){const p=a[0]-ax,s=a[1]-ay;u+=p*(b[0]-bx)+s*(b[1]-by);z+=p*p+s*s}const k=z>n*16?Math.max(.94,Math.min(1.06,u/z)):1;regle(Pp[0]-P[0],Pp[1]-P[1],mx,my,dt,t);P=[bx+k*(Pp[0]-ax),by+k*(Pp[1]-ay)];S*=k;pts=L.map(k=>k[1]);bon=Math.min(1,n/14);perdu=0;done=true}}
+    if(L.length>4&&L.length>ok.length*.45){let ax=0,ay=0,bx=0,by=0;for(const[a,b]of L){ax+=a[0];ay+=a[1];bx+=b[0];by+=b[1]}const n=L.length;ax/=n;ay/=n;bx/=n;by/=n;let u=0,z=0;for(const[a,b]of L){const p=a[0]-ax,s=a[1]-ay;u+=p*(b[0]-bx)+s*(b[1]-by);z+=p*p+s*s}const k=z>n*16?Math.max(.94,Math.min(1.06,u/z)):1;regle(Pp[0]-P[0],Pp[1]-P[1],mx,my,dt,t);P=[bx+k*(Pp[0]-ax),by+k*(Pp[1]-ay)];S=Math.max(.4,Math.min(2.6,S*k));pts=L.map(k=>k[1]);bon=Math.min(1,n/14);perdu=0;done=true}}
    if(!done){P=Pp;pts=[];bon*=.8;perdu++}
    A=B;qa.copy(q);n0++;
    const dans=P[0]>4&&P[1]>4&&P[0]<W-4&&P[1]<Hs-4;

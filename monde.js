@@ -4,7 +4,7 @@ const X=PXL,Z=40,{hsh}=X,cl=(v,a,b)=>v<a?a:v>b?b:v,DX={g:-1,d:1,h:0,b:0},DY={g:0
 const mr=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const md=()=>{if(!S.md)S.md={s:1+ri(1e9),x:0,y:0,i:'',t:{},b:{},v:{},o:{}};return S.md},jourN=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 /* ---------- santé des monstres : elle revient en 10 minutes, un KO dort plus longtemps ---------- */
-const koT=m=>(6+SP[m.k].r*6+m.l*2)*6e4,pvM=m=>{const n=Date.now();if(m.ko){if(m.ko>n)return 0;delete m.ko;m.pv=.6;m.pt=n}if(m.pv===undefined)return 1;const v=m.pv+(n-(m.pt||n))/6e5;if(v>=1){delete m.pv;delete m.pt;return 1}return Math.max(.02,v)},metPv=(m,v)=>{if(v<=0){m.ko=Date.now()+koT(m);delete m.pv;delete m.pt}else if(v>=1)soigne(m);else{m.pv=v;m.pt=Date.now()}},soigne=m=>{delete m.ko;delete m.pv;delete m.pt},dort=m=>Math.max(0,(m.ko||0)-Date.now());
+const koT=m=>(6+SP[m.k].r*6+m.l*2)*6e4*(1-.2*emp(2)),pvM=m=>{const n=Date.now();if(m.ko){if(m.ko>n)return 0;delete m.ko;m.pv=.6;m.pt=n}if(m.pv===undefined)return 1;const v=m.pv+(n-(m.pt||n))/6e5;if(v>=1){delete m.pv;delete m.pt;return 1}return Math.max(.02,v)},metPv=(m,v)=>{if(v<=0){m.ko=Date.now()+koT(m);delete m.pv;delete m.pt}else if(v>=1)soigne(m);else{m.pv=v;m.pt=Date.now()}},soigne=m=>{delete m.ko;delete m.pv;delete m.pt},dort=m=>Math.max(0,(m.ko||0)-Date.now());
 /* ================= fabrication ================= */
 const ZN={};
 function bioZ(x,y){if(!x&&!y)return 0;const f={'0,-1':1,'1,0':8,'0,1':2,'-1,0':6}[x+','+y];if(f!==undefined)return f;const d=Math.max(Math.abs(x),Math.abs(y)),L=d<2?[1,0,2,9]:d<3?[1,2,3,4,5,8,9,6]:[0,1,2,3,4,5,6,7,8,9,10,11];return L[Math.floor(hsh(md().s,x,y,3)*L.length)]}

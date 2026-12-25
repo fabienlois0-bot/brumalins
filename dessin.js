@@ -42,7 +42,7 @@ function dLit(src){const n=192,x=src.getContext('2d'),d=x.getImageData(0,0,n,n).
 /* ---------- la table à dessin ---------- */
 let DS=null;const DOU=[['trait','Feutre','M4 20l1-5L16 4l4 4L9 19z'],['remplir','Seau','M5 12l7-7 7 7-7 7zM19 15c2 3 2 5 0 5s-2-2 0-5'],['oeil','Œil','M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 100 6 3 3 0 000-6'],['gomme','Gomme','M3 16L14 5l6 6-9 9H7zM9 10l6 6']];
 const dPlein=()=>S.mon.filter(m=>/^des_/.test(m.k)).length>=8,dReste=()=>3-(S.dj&&S.dj[0]===jour()?S.dj[1]:0);
-function papier(){finExp();expUI();const z=dReste()<=0?'Reviens demain':dPlein()?'Huit dessins maximum':'';if(z)return pop(8,'','Feuille endormie',z,[['Refuge',home],['Continuer',()=>chasse()]]);
+function papier(){vireAP();finExp();expUI();const z=dReste()<=0?'Reviens demain':dPlein()?'Huit dessins maximum':'';if(z)return pop(8,'','Feuille endormie',z,[['Refuge',home],['Continuer',()=>chasse()]]);
  if(!ar)return table(null);H.ph='papier';pop(8,'','Feuille magique !','Dessine-le : il prend vie !',[['Montrer mon dessin',viseD],['Dessiner au doigt',()=>table(null)]])}
 function viseD(){H.ph='papier';$('vise').hidden=$('lieu').hidden=true;say('');H.w=H.w||[];$('dvi').hidden=false;$('dvm').textContent='Dessin entier dans le cadre'}
 function prendD(){const c=document.createElement('canvas');c.width=c.height=192;const{e,w,h}=vueC(),q=Math.min(w,h)*.88;c.getContext('2d',{willReadFrequently:true}).drawImage(e,(w-q)/2,(h-q)/2,q,q,0,0,192,192);const a=dLit(c);if(!a){$('dvm').textContent='Rapproche-toi, plus de lumière';tone(240,.2,'sine',150);return}$('dvi').hidden=true;tone(620,.12);buzz(30);table(a)}
