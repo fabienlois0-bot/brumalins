@@ -49,9 +49,16 @@ headbang:[2.3,(p,o,S)=>{const e=pas3(p,0,.08)-pas3(p,.9,1),w=S(p*TAU*7);o.hx+=(.
 gigote:[3,(p,o,S)=>{const e=pas3(p,0,.06)-pas3(p,.94,1),w=p*TAU*5,k=Math.floor(p*5)%2?1:-1;o.y+=Math.abs(S(w))*.16*e;o.rz+=S(w)*.2*e;o.x+=S(w*.5)*.22*e;o.q*=1-Math.pow(Math.abs(Math.cos(w)),5)*.16*e;o.aLz+=(1+S(w)*1.1)*e;o.aRz-=(1-S(w)*1.1)*e;o.aLx-=(.4+Math.abs(S(w))*.9)*e;o.aRx-=(.4+Math.abs(Math.cos(w))*.9)*e;o.hz-=S(w)*.35*e;o.hy+=k*.4*e;o.ry+=k*.35*e;o.ty+=S(w*2)*.9*e;o.lid=Math.max(o.lid,.25*e)}],
 marche2:[2.8,(p,o,S)=>{const e=pas3(p,0,.08)-pas3(p,.92,1),w=p*TAU*6;o.ry+=1.4*o.s*e;o.x+=(pas3(p,.05,.5)-pas3(p,.5,.95))*-.8*o.s;o.rx-=.16*e;o.aLx+=S(w)*.7*e;o.aRx-=S(w)*.7*e;o.hx-=.1*e;o.hy+=S(w*.5)*.3*e;o.y+=Math.abs(S(w))*.02*e}]};
 /* tenues : une pose gardée tant que l’action dure (brouter, courir, creuser, dormir…). o la pose, t l’heure, S sinus, w le dosage, u le modèle */
+/* un bras déjà levé se balance moins qu’un bras le long du corps */
+const brasK=u=>u.bras?.35+.65*Math.max(0,u.bras[0].bas):1;
+/* sans pattes : les longs ondulent, les mous se tirent, les objets bondissent en s’écrasant */
+const LONG=/^(serpent|cobra|ver|lung|snail|mille|koi|requin|baleine|hippocampe|poisson|ruban|hydre)$/,MOU=/^(pieuvre|kraken|meduse|boue|wisp|ombre|drap|nuage|manta|gorgone|etoile)$/;
+function rampe(o,S,w,u,k){const f=u.pasV||0,pl=u.an?u.an.pl:'';if(u.fl){o.rx+=.14*k*w;o.ty+=S(f)*.4*w;return}if(LONG.test(pl)){o.ry+=S(f)*.2*k*w;o.hy-=S(f+.7)*.3*k*w;o.x+=S(f)*.07*w;o.ty+=S(f-1)*1.1*k*w;o.nk=(o.nk||0)+S(f-.6)*.2*w;o.q*=1+S(f*2)*.03*w;return}
+ if(MOU.test(pl)){const h=S(f);o.q*=1+h*.13*k*w;o.y+=Math.max(0,h)*.05*w;o.rx+=S(f+.8)*.12*w;o.nk=(o.nk||0)+S(f+1.2)*.45*k*w;return}
+ const h=Math.max(0,S(f)),p=S(f)<0?-S(f):0;o.y+=h*.17*k*w;o.q*=1+(h*.12-p*.17)*k*w;o.rx+=S(f+.5)*.12*w;o.rz+=S(f*.5)*.06*w;o.aLz+=h*.5*w;o.aRz-=h*.5*w;o.hx-=S(f+.4)*.1*w}
 const TENUE={
-marche(o,t,S,w,u){const f=u.pasV||0,k=u.q?1.5:.75;o.aLx+=S(f)*.75*k*w;o.aRx-=S(f)*.75*k*w;o.y+=Math.abs(S(f))*.06*w;o.rz+=S(f)*.055*w;o.hz-=S(f)*.06*w;o.hx+=(.04+Math.abs(S(f))*.05)*w;o.ty+=S(f*.5)*.5*w},
-course(o,t,S,w,u){const f=u.pasV||0,k=u.q?2.2:1.1,h=Math.max(0,S(f));o.aLx+=S(f)*k*w;o.aRx+=S(f-.9)*k*w;o.y+=h*.2*w;o.bx+=.16*w;o.rx+=(S(f+.6)*.13+(u.q?0:.16))*w;o.hx-=(.1+S(f+.6)*.12)*w;o.q*=1+(h*.09-.05)*w;o.er-=.5*w;o.tx+=(.25+S(f)*.3)*w;o.j+=.12*w},
+marche(o,t,S,w,u){if(!u.pat)return rampe(o,S,w,u,1);const P=u.pat,f=P?(u.fa||0)*6.283:u.pasV||0,k=u.q?1.5:.75,m=P&&u.pav?0:brasK(u);o.aLx+=S(f)*.75*k*w*m;o.aRx-=S(f)*.75*k*w*m;o.y+=P?0:Math.abs(S(f))*.06*w;o.rz+=S(f)*(P?.03:.055)*w;o.hz-=S(f)*.06*w;o.hx+=(.04+Math.abs(S(f))*.05)*w;o.ty+=S(f*.5)*.5*w},
+course(o,t,S,w,u){if(!u.pat)return rampe(o,S,w,u,1.6);const P=u.pat,f=P?(u.fa||0)*6.283:u.pasV||0,k=u.q?2.2:1.1,h=Math.max(0,S(f)),m=P&&u.pav?0:brasK(u);o.aLx+=S(f)*k*w*m;o.aRx+=(P&&!u.q?-S(f):S(f-.9))*k*w*m;o.y+=P?0:h*.2*w;o.bx+=.16*w;o.rx+=(S(f+.6)*.13+(u.q?0:.16))*w;o.hx-=(.1+S(f+.6)*.12)*w;o.q*=1+(h*.09-.05)*w;o.er-=.5*w;o.tx+=(.25+S(f)*.3)*w;o.j+=.12*w},
 broute(o,t,S,w,u){const m=Math.max(0,S(t*9));o.bx+=(u.q?.24:.34)*w;o.rx+=(u.q?.1:.24)*w;o.hx+=(.78+m*.13)*w;o.hy+=S(t*.9)*.18*w;o.j+=(.12+m*.5)*w;o.ty+=S(t*2.4)*.55*w;o.er+=S(t*3.1)*.12*w;o.aLx-=.25*w;o.aRx-=.25*w},
 mache(o,t,S,w){const m=S(t*10);o.j+=(.12+Math.max(0,m)*.28)*w;o.hy+=S(t*.8)*.4*w;o.hz+=m*.035*w;o.hx-=.05*w;o.lid=Math.max(o.lid,.3*w);o.ty+=S(t*2)*.4*w},
 dort(o,t,S,w){o.q*=1-w*(.27-S(t*1.25)*.028);o.g*=1+.05*w;o.hx+=(.5+S(t*1.25)*.05)*w;o.hz+=.18*w;o.bx+=.08*w;o.lid=Math.max(o.lid,w);o.er-=.55*w;o.tx-=.35*w;o.ty+=.8*w;o.al-=.35*w;o.aLx-=.5*w;o.aRx-=.5*w;o.dod=w},
@@ -70,7 +77,7 @@ const GEC=['saut','pirouette','ebroue','etire','renifle','rugit','regarde','gonf
 GEA={lourd:['tape','rugit','etire'],sautille:['saut','salto','eternue'],danse:['dansette','pirouette','ricane'],dort:['etire','assis','hoche'],nerveux:['ecoute','recul','tremble'],rodeur:['renifle','rugit','gratte'],robot:['regarde','charge','salue'],gelee:['gonfle','roulade','saut'],fantome:['vrille','ricane','glisse'],flamme:['charge','gonfle','pirouette'],toupie:['tourne','pirouette','vrille'],papier:['vrille','salto','tremble'],horloge:['hoche','tape','regarde'],plante:['ebroue','etire','salue'],fier:['rugit','salue','clin'],joyeux:['tourne','saut','content'],dandine:['eternue','glisse','roulade'],furtif:['ecoute','recul','glisse'],meduse:['gonfle','boucle','pirouette'],ondule:['tourne','etire','glisse'],flotte:['boucle','vrille','regarde'],culbuto:['roulade','ricane','tourne'],pantin:['salue','applaudit','tremble'],souffle:['etire','renifle','ebroue']};
 function allure(k,u){let i=7;for(const c of k)i=Math.imul(i,33)+c.charCodeAt(0)|0;i=Math.abs(i);const r=j=>CR.hs(i%99991,j,77),pl=typeof COD!=='undefined'&&COD[k]?COD[k].split('.')[0]:'',l=(ALP[pl]||(u.fl?'flotte fantome toupie':u.q?'rodeur fier joyeux':'sautille danse culbuto lourd joyeux')).split(' '),e=typeof SP!=='undefined'&&SP[k]?SP[k].el:[],et=e.map(x=>ALE[x]).filter(Boolean);let a=l[Math.floor(r(1)*l.length)];if(et.length&&r(2)<.42)a=et[Math.floor(r(3)*et.length)];if(u.fl&&/lourd|dandine|culbuto|sautille|rodeur/.test(a))a='flotte';
  const b=u.by,P=new Set([...GEA[a],...(u.fl?GEV:[...GEC,...(b.aL&&!u.q?GEB:[])])]),L=[...P].map((g,j)=>[g,r(20+j)+(j<3?-.35:0)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]).filter(g=>!(u.q&&/^(gratte|salue|applaudit)$/.test(g))&&!(!b.jaw&&g==='rugit')).slice(0,4);if(typeof persoK!=='undefined'&&typeof SP!=='undefined'&&SP[k]){const f=PERSO[persoK(k)].g;if(L[0]!==f)L.unshift(f)}
- return{a,v:.78+r(4)*.5,A:1+r(5)*.7,s:r(6)<.5?1:-1,p:r(7)*9,g:L,w:4.5+r(8)*5,hc:(u.yc||1)}}
+ return{pl,a,v:.78+r(4)*.5,A:1+r(5)*.7,s:r(6)<.5?1:-1,p:r(7)*9,g:L,w:4.5+r(8)*5,hc:(u.yc||1)}}
 {const Z=()=>({x:0,y:0,z:0,rx:0,ry:0,rz:0,fx:0,fz:0,q:1,g:1,bx:0,hx:0,hy:0,hz:0,j:0,al:0,aLx:0,aRx:0,aLz:0,aRz:0,tx:0,ty:0,er:0,lid:0,wk:0,s:1,fig:0});
 /* allures : ce qui s’ajoute à la respiration, sans jamais s’arrêter */
 const ST={
@@ -99,6 +106,29 @@ dort(o,t,A,S){const c=t%6.5;o.q*=1+S(t*1.05)*.035*A;o.hx+=.1+(c<4.6?c*.075:.35*M
 joyeux(o,t,A,S){o.ty+=S(t*9.5)*.55*A;o.rz+=S(t*9.5)*.022;o.y+=Math.max(0,S(t*2.4))*.06*A;o.q*=1+S(t*4.8)*.028;o.er+=S(t*4.8)*.16;o.hz+=S(t*1.2)*.16;o.j+=.1},
 toupie(o,t,A,S){const c=t%7;o.ry+=S(t*.9)*.35*A+(c<1.1?(1-Math.pow(1-c/1.1,3))*6.283:0);o.rz+=S(t*2.2)*.06*A;o.rx+=Math.cos(t*2.2)*.06*A;o.y+=c<1.1?S(c/1.1*3.14)*.18:0}};
 const S=Math.sin,E1=new THREE.Euler(),Q1=new THREE.Quaternion(),C1=new THREE.Vector3(),C2=new THREE.Vector3(),mx=(a,b,u)=>a+(b-a)*u,vieux=CR.live;
+/* ---- la marche : chaque pied se pose, pousse, se lève et repasse devant. Le pas suit la vraie distance parcourue : rien ne glisse ---- */
+const cla=(x,a,b)=>x<a?a:x>b?b:x,doux=x=>{x=cla(x,0,1);return x*x*(3-2*x)};
+function pattesF(u,g,I,o,dt,t){const P=u.pat,b=u.by;if(u.pav==null){u.pav=P.some(l=>l.ar);u.fa=Math.random();u.vs=u.vf=0;u.wm=0;u.gal=0;u.lh=P.reduce((m,l)=>Math.min(m,l.L),9)}
+ /* vitesse réelle, dans ses propres unités */
+ const p=g.position,k=g.scale.x||1,ry=g.rotation.y;let dx=p.x-(u.qx??p.x),dz=p.z-(u.qz??p.z),dr=ry-(u.qr??ry);u.qx=p.x;u.qz=p.z;u.qr=ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));let d=Math.hypot(dx,dz)/k;if(d>.9||u.fige)d=dx=dz=0;const f=(dx*Math.sin(ry)+dz*Math.cos(ry))/k,D=dt>.001?dt:.016;
+ u.vs+=(d/D-u.vs)*Math.min(1,D*10);u.vf+=(f/D-u.vf)*Math.min(1,D*10);const L=P[0].L,vr=u.vs/Math.sqrt(L),tour=Math.min(1.6,Math.abs(dr)/D)*.16;
+ const w0=doux((u.vs/L+tour*2-.12)/.5);u.wm+=(w0-u.wm)*Math.min(1,D*9);const w=u.wm,run=doux((vr-1.5)/1.6),sens=u.vs>.02?cla(u.vf/u.vs,-1,1):0;u.run=run;
+ const be=.64-.24*run,st=L*(.72+.75*run)*(P[0].k?1:.8);u.fa=(u.fa+Math.min(D*3.4,(d+tour*D*L)/(st/be)))%1;
+ const fa=u.fa,air=Math.max(0,I.position.y-(u.fl||0)),nb=P[0].n,cr=L*(.05+.07*run)*w,bob=(nb<2?-Math.cos(fa*12.566)*(.028+.05*run):nb<3?Math.sin(fa*6.283*(run>.6?1:2))*(.014+.06*run):0)*L*w;
+ u.gal+=((run>.55?1:0)-u.gal)*Math.min(1,D*5);
+ if(!u.fl){I.position.y+=bob-cr;if(nb===2&&w>.02)I.rotation.x+=Math.sin(fa*6.283+.6)*.07*u.gal*w}
+ for(const l of P){const h=b[l.h];if(!h)continue;
+  /* deux pattes : l’une puis l’autre · quatre : pas chassé, trot, galop · six et plus : en zigzag */
+  const s=l.s<0?.5:0;let ph=l.n<2?s:l.n===2?(l.i?s:s+.25)*(1-u.gal)+(l.i?s*.24:.5+s*.24)*u.gal:((l.i%2)*.5+s+l.i*.04);ph=(fa+ph)%1;
+  let z,y=0,pi=0;if(ph<be){z=st*(.5-ph/be);pi=Math.max(0,(ph/be-.72)/.28)*.55}else{const q=(ph-be)/(1-be);z=st*(-.5+doux(q));y=Math.sin(q*3.1416)*L*(.2+.2*run);pi=q<.4?.55*(1-q/.4):-.28*Math.sin((q-.4)/.6*3.1416)}
+  z*=sens;pi*=sens*(l.f?1:0);z*=w;y*=w;pi*=w;
+  /* en l’air, les pattes se replient ; un vol les laisse pendre */
+  const re=u.fl?0:Math.min(1,air/(L*.8))*(1-w*.6);y+=re*L*.24;z-=re*L*.16*(l.g||1);pi+=re*.4;if(u.fl){y+=L*.1;z-=L*(.14+.05*Math.sin(t*2.2+l.i+l.s))}
+  if(l.k){const kn=b[l.k],an=b[l.f],ty=-l.L+(u.fl?0:cr-bob)+y,tz=l.dz+z,dm=l.a+l.b,di=cla(Math.hypot(ty,tz),Math.abs(l.a-l.b)+.01,dm*.999),ft=Math.atan2(tz,-ty),A=Math.acos(cla((l.a*l.a+di*di-l.b*l.b)/(2*l.a*di),-1,1)),f1=ft+l.g*A,f2=Math.atan2(Math.sin(ft)*di-l.a*Math.sin(f1),Math.cos(ft)*di-l.a*Math.cos(f1));
+   /* au repos on garde la pose sculptée ; dès qu’il bouge, les angles calculés prennent la main */
+   const m=Math.max(w,re,u.fl?1:0),hx=(l.r1-f1)*m,kx=(l.r2-f2)*m-hx;h.rotation.x=hx;kn.rotation.x=kx;an.rotation.x=-(hx+kx)*.92+pi}
+  else{h.rotation.x=-Math.atan2(z,l.L)*.9+pi*.4;h.position.y=(l.py??(l.py=h.position.y))+y*.9}
+ }}
 /* rien ne passe sous le sol : quand il penche, roule ou tombe, tout le corps reste posé dessus */
 const M1=new THREE.Matrix4();function solA(u,I){let B=u.bo;if(!B){const m=I.children.find(c=>c.isSkinnedMesh);if(!m)return;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;B=u.bo={c:b.getCenter(new THREE.Vector3()),h:b.getSize(new THREE.Vector3()).multiplyScalar(.5),m:Math.min(0,b.min.y)}}
  const e=M1.makeRotationFromQuaternion(I.quaternion).elements,s=I.scale,x=e[1]*s.x,y=e[5]*s.y,z=e[9]*s.z,X=Math.abs(x)*B.h.x,Y=Math.abs(y)*B.h.y,Z=Math.abs(z)*B.h.z,l=I.position.y+x*B.c.x+y*B.c.y+z*B.c.z-.7*Math.hypot(X,Y,Z)-.3*(X+Y+Z);if(l<B.m)I.position.y+=B.m-l}
@@ -121,4 +151,6 @@ CR.live=function(g,t){const u=g.userData;if(u.im)return vieux(g,t);const b=u.by,
  /* galipettes : on tourne autour du ventre, pas autour des pieds */
  if(o.fx||o.fz){Q1.setFromEuler(E1.set(o.fx,0,o.fz));I.quaternion.premultiply(Q1);C1.set(0,L.hc*k,0);C2.copy(C1).applyQuaternion(Q1);I.position.x+=C1.x-C2.x;I.position.y+=C1.y-C2.y;I.position.z+=C1.z-C2.z}
  solA(u,I);
+ if(u.pat)pattesF(u,g,I,o,dt,t);
+ if(u.bras)for(const c of u.bras){const q=b[c.n];if(!q)continue;const x=c.s>0?o.aLx:o.aRx,z=Math.abs(c.s>0?o.aLz:o.aRz),r=u.run||0,m=u.wm||0;if(c.bas>.45)q.rotation.x=-(.1+.05*S(T0*1.3+c.s)+m*(.22+.75*r)*c.bas*c.bas+Math.max(0,-x)*.45+Math.min(1.1,z*.45)+a*.5);else q.rotation.x=-(.06*S(T0*1.6+c.s*2)+Math.max(0,-x)*.25+a*.2)}
  u.po=o;CR.NT.value=t;u.mats.forEach(m=>m.userData.U.uT.value=t)}}

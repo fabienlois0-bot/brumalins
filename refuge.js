@@ -223,8 +223,8 @@ function decorIle(k){const g=new THREE.Group(),[X,Z,rx,rz,,,,,,col,roc]=ILD[k],P
 function ciel(){const g=new THREE.Group();for(let i=0;i<16;i++){const x=(CR.hs(i,1,31)-.5)*105,z=(CR.hs(i,2,31)-.5)*150;if(ILD.some(a=>Math.hypot((x-a[0]/GI)/(a[2]+1.5),(z-a[1]/GI)/(a[3]+1.5))<1))continue;const s=.5+CR.hs(i,3,31)*1,m=new THREE.Group();m.add(obj(GE.rock,mm('#8a6448'),[0,-s*.5,0],[s,s*1.1,s],[i,i,0]),obj(GE.cyl,mm('#8ad04a'),[0,0,0],[s*.95,s*.3,s*.95]));m.position.set(x,-1.5,z);g.add(m)}souder(g);
  const b=mobile(g,o=>{for(let i=0;i<8;i++){const q=obj(GE.sph,mm(i%2?'#ff5a4a':'#ffe9c0'),[Math.sin(i*.785)*.34,0,Math.cos(i*.785)*.34],[1.25,1.75,1.25]);o.add(q)}o.add(obj(GE.box,mm('#a8683a'),[0,-2.9,0],[.8,.6,.8]));for(const x of[-1,1])for(const z of[-1,1])o.add(obj(GE.cyl,mm('#6a4a2a'),[x*.45,-2.1,z*.45],[.03,1.3,.03]))});anims.push(t=>b.position.set(Math.sin(t*.05)*21,6.5+Math.sin(t*.7)*.5,-14+Math.cos(t*.05)*27));
  for(let i=0;i<5;i++){const o=mobile(g,o=>o.add(obj(GE.box,mm('#ffffff'),[-.32,.1,0],[.7,.04,.2],[0,.2,.3]),obj(GE.box,mm('#ffffff'),[.32,.1,0],[.7,.04,.2],[0,-.2,-.3])));anims.push(t=>{const a=t*.12+i*.24;o.position.set(Math.sin(a)*(24+i),5.5+i*.25,-8+Math.cos(a)*(30+i));o.rotation.y=a+1.57;o.scale.set(1,1+Math.sin(t*8+i)*.9,1)})}return g}
-function acheterIle(k){const[,,,,,n,v,p]=ILD[k],f=v>niv();SON.ui('tac');if(f)return pop(4,'',n,'Cette île s’ouvre au <b>niveau '+v+'</b>.<br>Elle offre cinq terrains.',[['D’accord',ferme]]);
- pop(1,'',n,'+5 terrains<br><b>'+nb(p)+' éclats</b>'+(S.sh<p?', il t’en manque '+nb(p-S.sh)+'.':''),S.sh<p?[['D’accord',ferme]]:[['Plus tard',ferme],['Acheter',()=>{S.sh-=p;S.il.push(k);xp(30+k*25);save();SON.ui('achat');SON.ui('niveau');buzz([30,40,80]);home();aller(ILD[k][0],ILD[k][1],.27);for(let i=0;i<5;i++)burst(V(ILD[k][0]+(R()-.5)*12,1.5,ILD[k][1]+(R()-.5)*9),['#ffe27a','#ffffff','#7ae0ff'][i%3],9,6,.5)}]])}
+function acheterIle(k){const[,,,,,n,v,p]=ILD[k],f=v>niv();SON.ui('tac');if(f)return pop(4,'',n,'<span class="lk g">'+IC.star+'<b>'+v+'</b></span>',[['D’accord',ferme]]);
+ pop(1,'',n,'<span class="gn"><span>'+IC.gem+nb(p)+'</span></span>',S.sh<p?[['D’accord',ferme]]:[['Plus tard',ferme],['Acheter',()=>{S.sh-=p;S.il.push(k);xp(30+k*25);save();SON.ui('achat');SON.ui('niveau');buzz([30,40,80]);home();aller(ILD[k][0],ILD[k][1],.27);for(let i=0;i<5;i++)burst(V(ILD[k][0]+(R()-.5)*12,1.5,ILD[k][1]+(R()-.5)*9),['#ffe27a','#ffffff','#7ae0ff'][i%3],9,6,.5)}]])}
 /* caméra : glisse vers un point */
 let vol=null;const aller=(x,z,zo,d=1.1)=>vol={x,z,zo,d,t:0,a:[cx,cz,zoom]};
 const ZMIN=(LGE>HTE?.13:.094)/GI,ZMAX=2.6;
@@ -304,20 +304,20 @@ $('col').onclick=()=>{wake();let n=0,j=0;const b=$('col').getBoundingClientRect(
 const ouM=()=>{const m=S.mon.find(m=>m.en>=0);return m?PLOTS[m.en]:null};
 /* texte, réussie ?, cible à montrer, action, éclats, nourriture, expérience */
 const DES={oeuf:'M12 2c5 0 8 8 8 12a8 8 0 0 1-16 0C4 10 7 2 12 2Z',maison:'M12 2 23 12h-3v10H4V12H1Z',pomme:'M12 7c4-4 10-1 10 5s-4 10-7 10c-1 0-2-.6-3-.6S10 22 9 22c-3 0-7-4-7-10S8 3 12 7Zm0-1c0-3 2-5 5-5 0 3-2 5-5 5Z',cible:'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm0 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z',feuille:'M20 3C9 3 4 8 4 14c0 2 1 4 2 5l5-8-3 9c8 2 13-5 12-17Z',epee:'M22 2 9 13l-3-2-2 2 3 3-5 5 1 2 5-5 3 3 2-2-2-3Z',ile:'M1 9c3-6 19-6 22 0-3 6-8 5-11 13C9 14 4 15 1 9Z',coeur:'M12 21C3 14 2 10 2 7.500 2 2 9 1 12 6c3-5 10-4 10 1.500C22 10 21 14 12 21Z'};
-const MIS=[['Touche l’œuf : il éclot !',()=>S.mon.length>0,()=>COUV,()=>S.eggs[0]?eclot(0):couveuse(),40,60,10,'oeuf'],
-['Achète-lui un enclos Feu',()=>S.enc.length>0,()=>AM?'#amo':'#oc',()=>boutique(),60,50,10,'maison'],
-['Nourris-le jusqu’au niveau 4',()=>S.mon.some(m=>m.l>=4),()=>ouM()||'#ob',()=>{const m=S.mon[0];m&&fiche(m,home)},60,80,15,'pomme'],
+const MIS=[['Fais éclore ton œuf',()=>S.mon.length>0,()=>COUV,()=>S.eggs[0]?eclot(0):couveuse(),40,60,10,'oeuf'],
+['Enclos Feu',()=>S.enc.length>0,()=>AM?'#amo':'#oc',()=>boutique(),60,50,10,'maison'],
+['Niveau 4',()=>S.mon.some(m=>m.l>=4),()=>ouM()||'#ob',()=>{const m=S.mon[0];m&&fiche(m,home)},60,80,15,'pomme'],
 ['Attrape un monstre',()=>Object.keys(S.seen).length>1,()=>'#go',()=>go(),80,60,20,'cible'],
 ['Plante des fruits',()=>S.ver.length>0,()=>VERG[0],()=>planter(0),50,60,15,'feuille'],
-['Achète un deuxième enclos',()=>S.enc.length>1,()=>AM?'#amo':'#oc',()=>boutique(),100,60,20,'maison'],
-['Gagne ton premier combat',()=>S.rk>0,()=>'#oa',()=>arene(),120,80,20,'epee'],
-['Achète une nouvelle île',()=>S.il.length>1,()=>[ILD[1][0],ILD[1][1]],()=>acheterIle(1),150,100,30,'ile'],
-['Unis deux monstres de niveau 4',()=>!!S.nid||S.eggs.length>0||S.mon.length>5,()=>NID,()=>unir(),120,120,30],
-['Termine le premier chapitre de l’arène',()=>S.rk>4,()=>'#oa',()=>arene(),200,150,40],
-['Découvre 8 espèces',()=>Object.keys(S.seen).length>7,()=>'#go',()=>go(),250,200,50],
-['Fais évoluer un monstre au niveau 10',()=>S.mon.some(m=>m.l>9),()=>ouM()||'#ob',()=>creatures(),300,250,60],
-['Possède 3 îles',()=>S.il.length>2,()=>[ILD[2][0],ILD[2][1]],()=>acheterIle(2),400,300,80],
-['Termine le deuxième chapitre',()=>S.rk>9,()=>'#oa',()=>arene(),500,300,100],['Découvre 25 espèces',()=>Object.keys(S.seen).length>24,()=>'#go',()=>go(),900,500,150],['Possède 5 îles',()=>S.il.length>4,()=>null,()=>aller(0,3,ZMIN),2000,1000,300],['Termine l’histoire',()=>S.rk>=NC,()=>'#oa',()=>arene(),5000,3000,600]];
+['Un 2ᵉ enclos',()=>S.enc.length>1,()=>AM?'#amo':'#oc',()=>boutique(),100,60,20,'maison'],
+['Gagne un combat',()=>S.rk>0,()=>'#oa',()=>arene(),120,80,20,'epee'],
+['Une nouvelle île',()=>S.il.length>1,()=>[ILD[1][0],ILD[1][1]],()=>acheterIle(1),150,100,30,'ile'],
+['Fais un bébé',()=>!!S.nid||S.eggs.length>0||S.mon.length>5,()=>NID,()=>unir(),120,120,30],
+['Arène : chapitre 1',()=>S.rk>4,()=>'#oa',()=>arene(),200,150,40],
+['8 espèces',()=>Object.keys(S.seen).length>7,()=>'#go',()=>go(),250,200,50],
+['Un monstre niveau 10',()=>S.mon.some(m=>m.l>9),()=>ouM()||'#ob',()=>creatures(),300,250,60],
+['3 îles',()=>S.il.length>2,()=>[ILD[2][0],ILD[2][1]],()=>acheterIle(2),400,300,80],
+['Arène : chapitre 2',()=>S.rk>9,()=>'#oa',()=>arene(),500,300,100],['25 espèces',()=>Object.keys(S.seen).length>24,()=>'#go',()=>go(),900,500,150],['5 îles',()=>S.il.length>4,()=>null,()=>aller(0,3,ZMIN),2000,1000,300],['Finis l’arène',()=>S.rk>=NC,()=>'#oa',()=>arene(),5000,3000,600]];
 function missionInit(){if(S.mi==null){S.mi=0;if(S.mon.length>1||S.rk||S.xp>40)S.vet=1;if(S.vet)while(MIS[S.mi]&&MIS[S.mi][1]())S.mi++}}
 /* les boutons arrivent un par un, quand ils servent */
 const DEV={oc:1,ob:2,go:3,avis:4,ca:4,oa:6};function devoile(){for(const k in DEV){const b=$(k),v=S.vet||S.mi>=DEV[k];if(b.classList.contains('pas')===v){b.classList.toggle('pas',!v);if(v&&devoile.p){b.classList.remove('neuf');void b.offsetWidth;b.classList.add('neuf')}}}devoile.p=1}

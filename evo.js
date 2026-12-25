@@ -192,4 +192,44 @@ const EVO=(()=>{
    if(!P&&!seul){l.forEach(h=>rm.add(h));continue}
    const K=st===2?[pr(-1,.14),pr(1,.14)]:st===4?[pr(hs(sd,1,2)>.5?1:-1,.42)]:[pr(-1,.62),pr(1,.62)];for(const h of l)if(!K.includes(h))rm.add(h);for(const h of K)if(h){bl(h);if(st===2){h.len*=1.15;h.r*=1.9;h.o.fus=.34;h.o.flat=.5;h.d=[h.d[0]*.2,h.d[1],h.d[2]]}else{h.len*=st===4?2:1.9;h.r*=1.5}}}
   for(let i=hn.length-1;i>=0;i--){if(rm.has(hn[i]))hn.splice(i,1);else delete hn[i].kp}};
+
+ /* ---- de vraies jambes : on retrouve chaque patte dans la sculpture (pied, tibia, cuisse) et on lui donne hanche, genou et cheville ---- */
+ /* les coudes : le bras garde sa forme, mais il peut enfin se plier */
+ EVO.coudes=(pr,hn,bn,ix)=>{const B=[];for(const n of['aL','aR']){const i0=ix[n];if(i0==null)continue;const S0=bn[i0].p,P=pr.filter(p=>!p.sub&&p.b0===i0),D=q=>Math.hypot(q[0]-S0[0],q[1]-S0[1],q[2]-S0[2]);let u=null;for(const p of P)if(!p.t){const d=Math.min(D(p.a),D(p.b)),l=Math.abs(D(p.a)-D(p.b));if(d<.42&&l>.1&&(!u||d<u[1]))u=[p,d]}if(!u)continue;let[p]=u,A=D(p.a)<D(p.b)?p.a:p.b,E=A===p.a?p.b:p.a;const loin=P.some(q=>q!==p&&!q.t&&(Math.hypot(...[0,1,2].map(i=>q.a[i]-E[i]))<.16||Math.hypot(...[0,1,2].map(i=>q.b[i]-E[i]))<.16));
+  if(!loin){if(Math.hypot(...[0,1,2].map(i=>E[i]-A[i]))<.34)continue;const ra=A===p.a?p.r1:p.r2,rb=A===p.a?p.r2:p.r1,m=[0,1,2].map(i=>(A[i]+E[i])/2),h={...p,a:A.slice(),b:m,r1:ra,r2:(ra+rb)/2,k:Math.min(p.k,.05)},b={...p,a:m.slice(),b:E.slice(),r1:(ra+rb)/2,r2:rb,k:Math.min(p.k,.05)};pr.splice(pr.indexOf(p),1,h,b);P.splice(P.indexOf(p),1,h,b);p=h;E=m}
+  const id=bn.length,nm='c'+n,de=D(E),dir=[0,1,2].map(i=>E[i]-A[i]),L=Math.hypot(...dir)||1;ix[nm]=id;bn.push({n:nm,p:E.map(v=>+v.toFixed(4)),q:i0});const au=c=>((c[0]-E[0])*dir[0]+(c[1]-E[1])*dir[1]+(c[2]-E[2])*dir[2])/L>-.02||D(c)>de+.12;
+  for(const q of P)if(q!==p){const c=q.t?q.a:[0,1,2].map(i=>(q.a[i]+q.b[i])/2);if(au(c))q.b0=id}for(const q of hn)if(q.b===i0&&q.p&&au(q.p))q.b=id;B.push({n:nm,s:n==='aL'?1:-1,bas:-dir[1]/L,av:dir[2]/L})}if(B.length)bn.bras=B};
+ EVO.jambes=(spec,pr,hn,bn,ix)=>{const pl0=spec.id&&typeof COD!=='undefined'&&COD[spec.id]?COD[spec.id].split('.')[0]:'';if(spec.pieds===0||/^(serpent|cobra|ver|lung|snail|mille|wisp|ombre|drap|nuage|arbre|cactus|totem|oeil|etoile|poisson|manta|meduse|koi|requin)$/.test(pl0))return;
+  const enf=n=>{const s=new Set(),i0=ix[n];if(i0==null)return s;s.add(i0);for(let z=0;z<4;z++)bn.forEach((b,i)=>{if(s.has(b.q))s.add(i)});return s};
+  const NON=new Set([...enf('head'),...enf('tail'),...enf('t2')]);bn.forEach((b,i)=>{if(/^(n\d|t\d|h\d|e[LR]|jaw)/.test(b.n))NON.add(i)});if(!enf('tail').size&&ix.head===ix.body)return;
+  const cx=p=>p.t?p.a[0]:(p.a[0]+p.b[0])/2,rx=p=>p.t?p.b[0]:Math.max(p.r1,p.r2)*.8,bas=p=>p.t?p.a[1]-p.b[1]:Math.min(p.a[1]-p.r1,p.b[1]-p.r2),hau=p=>p.t?p.a[1]+p.b[1]:Math.max(p.a[1]+p.r1,p.b[1]+p.r2);
+  const ob=pr.filter(p=>!p.sub);if(!ob.length)return;let y0=9,y1=-9;for(const p of ob){y0=Math.min(y0,bas(p));if(!NON.has(p.b0))y1=Math.max(y1,hau(p))}const Ht=y1-y0;if(Ht<.3)return;
+  const cote=ob.filter(p=>!NON.has(p.b0)&&Math.abs(cx(p))>Math.max(.045,rx(p)*.55)),hb=p=>p.t?[p.a[0],p.a[1]+p.b[1]*.55,p.a[2]]:p.a[1]>=p.b[1]?p.a:p.b,lb=p=>p.t?[p.a[0],p.a[1]-p.b[1]*.4,p.a[2]]:p.a[1]>=p.b[1]?p.b:p.a;
+  /* distance d’un point à une forme (rapide) */
+  const dp=(p,q)=>{if(p.t){const k=Math.hypot((q[0]-p.a[0])/p.b[0],(q[1]-p.a[1])/p.b[1],(q[2]-p.a[2])/p.b[2]);return(k-1)*Math.min(...p.b)}const d=[0,1,2].map(i=>p.b[i]-p.a[i]),h=cl(((q[0]-p.a[0])*d[0]+(q[1]-p.a[1])*d[1]+(q[2]-p.a[2])*d[2])/(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]+1e-9),0,1);return Math.hypot(q[0]-p.a[0]-d[0]*h,q[1]-p.a[1]-d[1]*h,q[2]-p.a[2]-d[2]*h)-(p.r1+(p.r2-p.r1)*h)};
+  const lim=y0+Math.min(.2,Ht*.13),pied=cote.filter(p=>bas(p)<lim&&lb(p)[1]<y0+Ht*.3&&(p.t?p.a[1]<y0+Ht*.3:true)&&rx(p)<.42);if(!pied.length)return;
+  /* les pieds proches forment un seul pied */
+  const G=[];for(const p of pied){const c=lb(p),g=G.find(g=>g.some(q=>{const d=lb(q);return d[0]*c[0]>0&&Math.hypot(d[0]-c[0],d[2]-c[2])<Math.max(.2,(p.t?p.b[2]:.1)+.1)}));g?g.push(p):G.push([p])}
+  const pris=new Set(pied),L=[];
+  for(const g of G){const ch=g.slice(),sg=Math.sign(lb(g[0])[0]);let top=g.map(hb).reduce((a,b)=>b[1]>a[1]?b:a);const os=g.filter(p=>!p.t);let fin=false;
+   for(let n=0;n<4&&!fin;n++){let b=null,bd=.075;for(const p of cote){if(pris.has(p)||cx(p)*sg<0)continue;const h=hb(p),d=dp(p,top);if(h[1]<top[1]+.05||bas(p)>top[1]+.06||h[1]>y0+Ht*.78)continue;const e=d+(p.t?.03:0);if(e<bd){bd=e;b=p}}if(!b)break;pris.add(b);ch.push(b);if(!b.t)os.push(b);top=hb(b);if(b.t&&b.b[0]>.3)fin=true}
+   L.push({g,ch,os,top,sg,z:lb(g[0])[2],x:lb(g[0])[0]})}
+  /* une patte sans jumelle de l’autre côté, c’est un bâton ou une lame posée par terre */
+  for(let i=L.length-1;i>=0;i--){const l=L[i];if(!L.some(m=>m!==l&&m.sg!==l.sg&&Math.abs(m.z-l.z)<.22&&Math.abs(Math.abs(m.x)-Math.abs(l.x))<.22))L.splice(i,1)}
+  const J=[];
+  for(const l of L){const pi=l.g.filter(p=>p.t||l.os.length<2&&p!==l.os[0]);let hip=l.top.slice(),as=l.os.slice().sort((a,b)=>lb(a)[1]-lb(b)[1]),bo=as.length?lb(as[0]):l.g.map(lb).reduce((a,b)=>b[1]<a[1]?b:a),H=hip[1]-bo[1];const F=l.g.find(p=>p.t);if(H<.1){if(!F)continue;/* pied posé sous le ventre : il se lève et se balance */const c=ob.filter(p=>Math.abs(cx(p))<.05&&!NON.has(p.b0)&&bas(p)<F.a[1]+F.b[1]+.25).sort((a,b)=>bas(a)-bas(b))[0];if(!c)continue;hip=[F.a[0],Math.max(F.a[1]+F.b[1],bas(c)+.12),F.a[2]-F.b[2]*.3];H=hip[1]-F.a[1];if(H<.04)continue;bo=F.a.slice()}
+   /* un seul long os : on le coupe en deux pour lui faire un genou */
+   if(as.length===1&&H>.24){const p=as[0],i=pr.indexOf(p),A=hb(p),B=lb(p),ra=A===p.a?p.r1:p.r2,rb=A===p.a?p.r2:p.r1,m=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],rm=(ra+rb)/2,hq={...p,a:A.slice(),b:m,r1:ra,r2:rm,k:Math.min(p.k,.05)},bq={...p,a:m.slice(),b:B.slice(),r1:rm,r2:rb,k:Math.min(p.k,.05)};pr.splice(i,1,hq,bq);as=[bq,hq];l.ch=l.ch.map(q=>q===p?hq:q);l.ch.push(bq);if(l.g.includes(p))l.g=l.g.map(q=>q===p?bq:q)}
+   const n=J.length,par=l.ch[l.ch.length-1].b0,id=[];const bone=(nm,p,q)=>{const i=bn.length;ix[nm]=i;bn.push({n:nm,p:p.map(v=>+v.toFixed(4)),q});return i};
+   const h=bone('ja'+n,hip,par);let k=-1,f=-1,gen=null;if(as.length>1){const t=as[as.length-1];gen=lb(t).slice();if(gen[1]>hip[1]-.05||gen[1]<bo[1]+.03)gen=[(hip[0]+bo[0])/2,(hip[1]+bo[1])/2,(hip[2]+bo[2])/2];k=bone('jb'+n,gen,h);f=bone('jc'+n,bo,k)}
+   for(const p of l.ch){const c=p.t?p.a:lb(p),m=p.t?p.a[1]:(p.a[1]+p.b[1])/2;p.b0=k<0?h:l.g.includes(p)&&(p.t||m<bo[1]+.06)?f:m<gen[1]+.02?k:h;id.push(p)}
+   /* genouillères, plaques, poils : ils suivent la jambe sur laquelle ils sont posés */
+   for(const p of cote){if(pris.has(p)||cx(p)*l.sg<0||id.includes(p))continue;const c=[cx(p),p.t?p.a[1]:(p.a[1]+p.b[1])/2,p.t?p.a[2]:(p.a[2]+p.b[2])/2];if(c[1]>hip[1]-.04||hau(p)>hip[1]+.18)continue;let b=null,bd=.1;for(const q of l.ch){const d=dp(q,c);if(d<bd){bd=d;b=q}}if(b){p.b0=b.b0;pris.add(p)}}
+   for(const q of hn){if(!q.p||q.p[0]*l.sg<0||NON.has(q.b)&&q.b!==0||q.p[1]>hip[1])continue;let b=null,bd=.11;for(const p of l.ch){const d=dp(p,q.p);if(d<bd){bd=d;b=p}}if(b)q.b=b.b0}
+   J.push({h:'ja'+n,k:k<0?null:'jb'+n,f:f<0?null:'jc'+n,H:hip,K:gen,P:bo,s:l.sg,z:l.z,ar:bn[par]&&/^a[LR]$/.test(bn[par].n)})}
+  if(J.length<2)return;
+  /* mesures utiles à la marche : longueurs, angles au repos, sens du genou, rang de chaque patte */
+  for(const j of J){const k=j.K,h=j.H,p=j.P;j.L=Math.max(.05,h[1]-p[1]);j.ht=Math.max(.05,h[1]-y0);if(k){j.a=Math.hypot(k[1]-h[1],k[2]-h[2]);j.b=Math.hypot(p[1]-k[1],p[2]-k[2]);j.r1=Math.atan2(k[2]-h[2],h[1]-k[1]);j.r2=Math.atan2(p[2]-k[2],k[1]-p[1]);j.dz=p[2]-h[2]}}
+  const cS=s=>J.filter(j=>j.s===s).sort((a,b)=>b.z-a.z);for(const s of[1,-1]){const l=cS(s);l.forEach((j,i)=>{j.i=i;j.n=l.length;/* genou vers l’avant ; coude de la patte avant vers l’arrière */if(j.k){const x=(j.K[2]-(j.H[2]+j.P[2])/2)/j.L;j.g=l.length===2?i?1:x>.12?1:-1:x<-.12?-1:1;if(l.length>2)j.g=x<0?-1:1}})}
+  bn.pattes=J;return J};
  EVO.aura=aura;EVO.sign=sign;return EVO})();
