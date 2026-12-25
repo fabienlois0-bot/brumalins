@@ -41,7 +41,7 @@ for(const m of S.mon){m.l=Math.min(LM,m.l)}
 const isNew=()=>S.p<=1;
 function save(){S.p++;try{localStorage.setItem('brumalins',JSON.stringify(S))}catch(e){}if(ref){clearTimeout(tm);tm=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),1200)}}
 const trouve=id=>S.mon.find(m=>m.id===id),vu=k=>!!S.seen[k]||!!(SP[k]&&SP[k].des),equipe=()=>S.team.map(trouve).filter(Boolean),moy=()=>{const t=equipe();return t.length?t.reduce((a,m)=>a+m.l,0)/t.length:3};
-const cap=q=>2+q.l,dans=s=>S.mon.filter(m=>m.en===s);
+const cap=q=>2+q.l*2,dans=s=>S.mon.filter(m=>m.en===s);
 function ajoute(m){S.mon.push(m);if(!SP[m.k].des)S.seen[m.k]=1;if(S.team.length<3)S.team.push(m.id);const q=S.enc.find(q=>SP[m.k].el.includes(q.e)&&dans(q.s).length<cap(q));if(q){recolte(q);m.en=q.s;return'Il rejoint l’enclos '+EL[q.e].n+'.'}const lk=SP[m.k].el.filter(e=>TYN[e]>niv());return lk.length===SP[m.k].el.length?'Il attend en réserve : l’enclos '+EL[lk[0]].n+' s’ouvre au niveau '+TYN[lk[0]]+'.':'Achète-lui un enclos '+SP[m.k].el.map(e=>EL[e].n).join(' ou ')+' dans la boutique.'}
 function retire(m){const q=S.enc.find(q=>q.s===m.en);if(q)recolte(q);S.mon=S.mon.filter(x=>x!==m);S.team=S.team.filter(i=>i!==m.id);if(!S.team.length&&S.mon[0])S.team=[S.mon[0].id]}
 function gain(o,x){const a=stage(o.l),l=o.l;o.x+=x;while(o.l<LM&&o.x>=need(o.l)){o.x-=need(o.l);o.l++}if(o.l>=LM)o.x=0;return{up:o.l>l,evo:stage(o.l)>a}}
@@ -71,7 +71,7 @@ function light(x,z){key.target.position.set(x,.6,z);key.position.set(x-3.5,8,z+4
 /* la matière qu’on entend ici, et de quel côté de l’écran se passe quelque chose */
 const matS=()=>SON.matD(su||ob||'',ma),coteS=v=>{const q=v.clone().project(cam);return clamp(q.x,-1,1)*.8};
 /* chaque lieu a son écho et son ambiance */
-let tSon=0;function sonF(dt){if(!ac)return;SON.vit(dt);if((tSon-=dt)>0)return;tSon=.4;const m=mode;if(m==='home'){const k=typeof ILD==='undefined'?0:ILD.reduce((b,a,i)=>Math.hypot(a[0]-cx,a[1]-cz)<Math.hypot(ILD[b][0]-cx,ILD[b][1]-cz)?i:b,0),n=night();SON.lieu('ile');SON.ambiance(k===3?'glace':k===4?'feu':k===5?'ombre':k===2?'jardin':n?'nuit':'jour',.55);const z=clamp((zoom-.2)/.6,0,1);SON.parc(z*clamp((typeof visN0==='function'?visN0():0)/14,0,1),(1-z)*.8+.06)}
+let tSon=0;function sonF(dt){if(!ac)return;SON.vit(dt);if((tSon-=dt)>0)return;tSon=.4;const m=mode;if(m==='home'){const k=typeof ILD==='undefined'?0:ILD.reduce((b,a,i)=>Math.hypot(a[0]-cx,a[1]-cz)<Math.hypot(ILD[b][0]-cx,ILD[b][1]-cz)?i:b,0),n=night();SON.lieu('ile');SON.ambiance(k===3?'glace':k===4?'feu':k===5?'ombre':k===2?'jardin':n?'nuit':'jour',.55);const z=clamp((zoom-.14)/.43,0,1);SON.parc(z*clamp((typeof visN0==='function'?visN0():0)/14,0,1),(1-z)*.8+.06)}
  else{SON.parc(0,0);if(m==='hunt'){const e=typeof EXP!=='undefined'&&EXP&&!ar?EXP.pl:pl;SON.lieu(e);SON.ambiance(e,ar?.16:.6)}else if(m==='fight'){SON.lieu('arene');SON.ambiance('arene',.6)}else if(m==='unir'){SON.lieu('union');SON.ambiance('union',.55)}else if(m==='monde')SON.ambiance('');else SON.ambiance(night()?'nuit':'jour',.3)}}
 /* tous les boutons cliquent, les fenêtres glissent */
 document.addEventListener('click',e=>{wake();if(mode!=='monde'&&e.target.closest&&e.target.closest('button,[role=button],select'))SON.ui('clic')},true);document.addEventListener('touchend',wake,{passive:true,capture:true});

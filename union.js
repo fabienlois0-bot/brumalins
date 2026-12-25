@@ -26,7 +26,7 @@ function uniPose(i,m){const o=UN.l[i];if(o&&o.g)free(o.g);UN.l[i]=null;if(!m)ret
 function uniFrame(dt,t){const u=UN;if(!u)return;for(const a of anims)a(t);u.t+=dt;const P=cam.aspect<1,D=P?clamp(3.75/(Math.tan(.2618)*cam.aspect),12,30):15,h=2*D*Math.tan(.2618),ec=u.ph==='eclot',cadre=ec?.44:P?.265:.36;cam.fov=30;cam.near=1;cam.far=80;cam.updateProjectionMatrix();const y=1.55-(.5-cadre)*h;cam.position.set(0,y+D*.2,D*.98);cam.lookAt(0,y,0);cam.updateMatrixWorld();light(0,0);key.position.set(-4,8,7);rim.position.set(5,5,-5);{const s=key.shadow.camera;if(s.right!==4.6){Object.assign(s,{left:-4.6,right:4.6,top:5,bottom:-3.5,far:30});s.updateProjectionMatrix()}}largeur(1.6);
  const d=u.ph==='danse'?Math.min(1,u.t/2.5):0,b=1+Math.pow(Math.max(0,Math.sin(t*(d?7:3))),6)*.12;u.co.scale.setScalar((u.l[0]&&u.l[1]&&!ec?1:.001+(ec?0:.55))*b*(1+d*.9));u.co.position.y=3.1+Math.sin(t*1.4)*.08-d*.2;u.co.rotation.y=Math.sin(t)*.4;
  u.l.forEach((q,i)=>{if(!q||!q.g||ec)return;q.t+=dt;const s=i?1:-1,k=Math.min(1,q.t*3.2),e=k<1?1+Math.sin(k*3.14)*.25:1,av=d<.35?d/.35*.75:.75+Math.sin((d-.35)*26)*.12;q.g.position.set(s*(1.72-av),Math.abs(Math.sin(u.t*(d?10:0)))*.32*(d?1:0),.35);q.g.rotation.set(0,s*(-.72-d*.5),d?Math.sin(u.t*10)*.07:0);q.g.scale.set(q.s*k*(2-e),q.s*k*e,q.s*k*(2-e));live(q.g,t+i*2)});
- if(u.ph==='danse'){if(R()<dt*22)burst(V((R()-.5)*3,1+R()*2,.8),['#ff4a7a','#ffb0cc','#ffffff'][R()*3|0],2,2,.2);if(u.t>2.6){u.ph='fin';home();aller(NID[0],NID[1]+1,.75,1.2)}}
+ if(u.ph==='danse'){if(R()<dt*22)burst(V((R()-.5)*3,1+R()*2,.8),['#ff4a7a','#ffb0cc','#ffffff'][R()*3|0],2,2,.2);if(u.t>2.6){u.ph='fin';home();aller(NID[0],NID[1]+1,.57,1.2)}}
  if(ec)eclotF(dt,t)}
 /* ---------- choisir ---------- */
 function unir(){if(S.nid){if(mode!=='home')home();return nidPage()}if(pa)pa=trouve(pa.id)||null;if(pb)pb=trouve(pb.id)||null;if(!UN)uniScene();uniPose(0,pa);uniPose(1,pb);uniListes();uniMaj()}
@@ -63,6 +63,6 @@ function eclotUI(){const{m,nw}=UN,s=SP[m.k],E=$('unE'),deb=S.mi<3&&!S.vet;E.hidd
 function loge(m){const q=S.enc.find(q=>SP[m.k].el.includes(q.e)&&dans(q.s).length<cap(q));if(q){recolte(q);m.en=q.s}return q}
 /* placer : les enclos qui lui vont s’allument, on en touche un */
 const pourLui=m=>S.enc.filter(q=>q.s!==m.en&&SP[m.k].el.includes(q.e)&&dans(q.s).length<cap(q));
-function placer(m){const l=pourLui(m),s=SP[m.k];if(!l.length){const n=s.el.map(e=>EL[e].n).join(' ou ');return pop(s.e,pic(m.k,stage(m.l),tq(m)),'Pas d’enclos libre','Il lui faut un enclos '+n+'.<br>Il attend en réserve.',[['Plus tard',home],['Boutique',boutique]])}aLoger=m;home();const p=PLOTS[l[0].s];aller(p[0],p[1]+1,.5,.9)}
+function placer(m){const l=pourLui(m),s=SP[m.k];if(!l.length){const n=s.el.map(e=>EL[e].n).join(' ou ');return pop(s.e,pic(m.k,stage(m.l),tq(m)),'Pas d’enclos libre','Il lui faut un enclos '+n+'.<br>Il attend en réserve.',[['Plus tard',home],['Boutique',boutique]])}aLoger=m;home();const p=PLOTS[l[0].s];aller(p[0],p[1]+1,.42,.9)}
 function logerIci(q){const m=aLoger;aLoger=null;const o=S.enc.find(e=>e.s===m.en);if(o)recolte(o);recolte(q);m.en=q.s;save();SON.ui('pose');SON.voix(m.k,'content',{at:.35,st:stage(m.l),p:1});buzz(30);home();burst(V(PLOTS[q.s][0],1.2,PLOTS[q.s][1]),EL[q.e].c,24,5,.3)}
 $('unB').onclick=()=>{wake();accoupler()};$('unP').onclick=()=>{wake();uniPetits()};
