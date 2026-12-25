@@ -1,5 +1,5 @@
 /* ce qui change, montré une fois après chaque mise à jour */
-var NOUV=['Mise à jour 2 · 25 décembre',['Les monstres se <b>cachent</b> : plus ça vibre, plus il est près','Captures plus dures : il se débat, dévie ta carte ou <b>s’enfuit</b>','<b>Nouvelles cartes</b>, et des descriptions n’importe quoi','Tailles réalistes, et bouton <b>RA / 3D</b>','<b>Salle des unions</b> : tu choisis les deux parents','<b>52 types</b>, 24 nouveaux enclos, 62 nouveaux monstres','Une progression bien plus longue']];
+var NOUV=['Mise à jour 3 · 25 décembre',['<b>Aventure</b> : un monde en pixels sans fin, bouton violet','12 régions, villages, maisons à fouiller, grottes','Approche des hautes herbes qui bougent…','Duels au tour par tour, 12 gardiens et leurs médailles','Un monstre KO <b>dort</b> : donne-lui à manger']];
 function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['C’est parti',()=>{}]])}
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];
