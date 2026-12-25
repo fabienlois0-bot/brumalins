@@ -38,6 +38,23 @@ tremble:[1.5,(p,o,S)=>{const e=cloche(p);o.x+=S(p*150)*.025*e;o.q*=1-e*.1;o.er-=
 mange:[1.7,(p,o,S)=>{const e=pas3(p,0,.14)-pas3(p,.88,1),w=Math.max(0,S(p*TAU*4));o.bx+=e*.26;o.hx+=e*(.5+w*.18);o.j+=e*(.15+w*.6);o.z+=e*.1;o.q*=1+w*.03*e;o.ty+=S(p*40)*.4*e}],
 content:[1.2,(p,o,S)=>{const w=p*TAU*2;o.y+=Math.abs(S(w))*.24*(1-p*.4);o.q*=1+Math.cos(w*2)*.06*(1-p);o.hx-=.2*cloche(p);o.ty+=S(p*60)*.7*cloche(p);o.lid=Math.max(o.lid,cloche(p)*.7);o.al+=cloche(p)*.7}],
 peur:[1.4,(p,o,S)=>{const e=pas3(p,0,.1)-pas3(p,.8,1);o.q*=1-e*.22;o.x+=S(p*130)*.02*e;o.hx+=e*.3;o.er-=e*.7;o.al-=e*.3}]};
+/* tenues : une pose gardée tant que l’action dure (brouter, courir, creuser, dormir…). o la pose, t l’heure, S sinus, w le dosage, u le modèle */
+const TENUE={
+marche(o,t,S,w,u){const f=u.pasV||0,k=u.q?1.5:.75;o.aLx+=S(f)*.75*k*w;o.aRx-=S(f)*.75*k*w;o.y+=Math.abs(S(f))*.06*w;o.rz+=S(f)*.055*w;o.hz-=S(f)*.06*w;o.hx+=(.04+Math.abs(S(f))*.05)*w;o.ty+=S(f*.5)*.5*w},
+course(o,t,S,w,u){const f=u.pasV||0,k=u.q?2.2:1.1,h=Math.max(0,S(f));o.aLx+=S(f)*k*w;o.aRx+=S(f-.9)*k*w;o.y+=h*.2*w;o.bx+=.16*w;o.rx+=(S(f+.6)*.13+(u.q?0:.16))*w;o.hx-=(.1+S(f+.6)*.12)*w;o.q*=1+(h*.09-.05)*w;o.er-=.5*w;o.tx+=(.25+S(f)*.3)*w;o.j+=.12*w},
+broute(o,t,S,w,u){const m=Math.max(0,S(t*9));o.bx+=(u.q?.24:.34)*w;o.rx+=(u.q?.1:.24)*w;o.hx+=(.78+m*.13)*w;o.hy+=S(t*.9)*.18*w;o.j+=(.12+m*.5)*w;o.ty+=S(t*2.4)*.55*w;o.er+=S(t*3.1)*.12*w;o.aLx-=.25*w;o.aRx-=.25*w},
+mache(o,t,S,w){const m=S(t*10);o.j+=(.12+Math.max(0,m)*.28)*w;o.hy+=S(t*.8)*.4*w;o.hz+=m*.035*w;o.hx-=.05*w;o.lid=Math.max(o.lid,.3*w);o.ty+=S(t*2)*.4*w},
+dort(o,t,S,w){o.q*=1-w*(.27-S(t*1.25)*.028);o.g*=1+.05*w;o.hx+=(.5+S(t*1.25)*.05)*w;o.hz+=.18*w;o.bx+=.08*w;o.lid=Math.max(o.lid,w);o.er-=.55*w;o.tx-=.35*w;o.ty+=.8*w;o.al-=.35*w;o.aLx-=.5*w;o.aRx-=.5*w;o.dod=w},
+garde(o,t,S,w){o.q*=1-.09*w;o.bx+=.13*w;o.hx+=(.12+S(t*3)*.05)*w;o.x+=S(t*4.2)*.07*w;o.rz+=S(t*4.2)*.05*w;o.er-=.45*w;o.j+=(.16+Math.max(0,S(t*5))*.12)*w;o.ty+=S(t*6)*.35*w;o.al+=.25*w},
+pousse(o,t,S,w,u){o.bx+=.24*w;o.rx+=(u.q?.08:.22)*w;o.hx+=.34*w;o.q*=1-.06*w;o.x+=S(t*41)*.018*w;o.aLx-=(.5+S(t*11)*.35)*w;o.aRx-=(.5-S(t*11)*.35)*w;o.er-=.5*w;o.j+=.18*w;o.lid=Math.max(o.lid,.3*w)},
+creuse(o,t,S,w,u){const f=t*19;o.bx+=.26*w;o.rx+=(u.q?.1:.24)*w;o.hx+=(.42+S(f*.5)*.08)*w;o.aLx-=(.5+S(f)*(u.q?2:.8))*w;o.aRx-=(.5-S(f)*(u.q?2:.8))*w;o.y+=Math.abs(S(f))*.03*w;o.rz+=S(f)*.05*w;o.ty+=S(t*8)*.6*w},
+nage(o,t,S,w){o.y+=S(t*2.1)*.06*w;o.rz+=S(t*1.5)*.08*w;o.rx+=S(t*1.1)*.05*w;o.aLz+=(.5+S(t*4)*.5)*w;o.aRz-=(.5+S(t*4)*.5)*w;o.hx-=.18*w;o.lid=Math.max(o.lid,.35*w);o.ty+=S(t*3)*.6*w},
+leche(o,t,S,w){o.hx+=(.12+S(t*7)*.16)*w;o.hz+=S(t*3.5)*.09*w;o.j+=.22*w;o.lid=Math.max(o.lid,.45*w);o.z+=S(t*7)*.02*w;o.ty+=S(t*2)*.4*w},
+assis(o,t,S,w){o.q*=1-(.12-S(t*1.9)*.015)*w;o.bx-=.15*w;o.hx+=.06*w;o.ty+=S(t*4)*.45*w},
+calin(o,t,S,w){o.q*=1-(.08-Math.abs(S(t*2.6))*.05)*w;o.hx-=.14*w;o.hz+=S(t*1.7)*.22*w;o.lid=Math.max(o.lid,.88*w);o.ty+=S(t*11)*.6*w;o.er+=S(t*3)*.2*w;o.rz+=S(t*1.7)*.06*w},
+vole(o,t,S,w){const f=S(t*15);o.al+=(.7+f*1)*w;o.aLz+=(.9+f*.7)*w;o.aRz-=(.9+f*.7)*w;o.rx+=.28*w;o.hx-=.16*w;o.tx+=.35*w;o.y+=f*.02*w},
+boude(o,t,S,w){o.q*=1-.13*w;o.hx+=.28*w;o.hy+=.35*w;o.er-=.6*w;o.lid=Math.max(o.lid,.5*w);o.ty+=(S(t*2)>.7?.5:0)*w},
+froid(o,t,S,w){o.x+=S(t*47)*.022*w;o.q*=1-.13*w;o.hx+=.25*w;o.er-=.7*w;o.lid=Math.max(o.lid,.25*w)}};
 /* gestes possibles selon le corps */
 const GEC=['saut','pirouette','ebroue','etire','renifle','rugit','regarde','gonfle','eternue','dansette','hoche','ricane','ecoute','recul','clin','tape','assis','tourne','roulade','salto','glisse','charge','tremble'],GEB=['gratte','salue','applaudit','tape','dansette'],GEV=['vrille','boucle','pirouette','etire','ebroue','regarde','gonfle','charge','ricane','clin','glisse','recul','eternue'],
 GEA={lourd:['tape','rugit','etire'],sautille:['saut','salto','eternue'],danse:['dansette','pirouette','ricane'],dort:['etire','assis','hoche'],nerveux:['ecoute','recul','tremble'],rodeur:['renifle','rugit','gratte'],robot:['regarde','charge','salue'],gelee:['gonfle','roulade','saut'],fantome:['vrille','ricane','glisse'],flamme:['charge','gonfle','pirouette'],toupie:['tourne','pirouette','vrille'],papier:['vrille','salto','tremble'],horloge:['hoche','tape','regarde'],plante:['ebroue','etire','salue'],fier:['rugit','salue','clin'],joyeux:['tourne','saut','content'],dandine:['eternue','glisse','roulade'],furtif:['ecoute','recul','glisse'],meduse:['gonfle','boucle','pirouette'],ondule:['tourne','etire','glisse'],flotte:['boucle','vrille','regarde'],culbuto:['roulade','ricane','tourne'],pantin:['salue','applaudit','tremble'],souffle:['etire','renifle','ebroue']};
@@ -74,9 +91,9 @@ toupie(o,t,A,S){const c=t%7;o.ry+=S(t*.9)*.35*A+(c<1.1?(1-Math.pow(1-c/1.1,3))*6
 const S=Math.sin,E1=new THREE.Euler(),Q1=new THREE.Quaternion(),C1=new THREE.Vector3(),C2=new THREE.Vector3(),mx=(a,b,u)=>a+(b-a)*u,vieux=CR.live;
 /* fait faire un geste tout de suite ; renvoie sa durée */
 CR.geste=(g,n,v=1)=>{const G=GESTE[n];if(!G||!g)return 0;const u=g.userData;u.ge={n,p:0,d:G[0]/v,s:Math.random()<.5?-1:1};return G[0]/v};
-CR.live=function(g,t){const u=g.userData;if(u.im)return vieux(g,t);const b=u.by,L=u.an=u.an||allure(u.k,u),dt=Math.min(.1,Math.max(0,t-(u.t0??t)));u.t0=t;if(u.orb)for(const h of u.orb){const v=h.v,q=h.t||h;q.rotation.x+=v[0]*dt;q.rotation.y+=v[1]*dt;q.rotation.z+=v[2]*dt}const T=t*L.v+L.p+u.ph*.35,o=Z(),n=u.repos?.25:1;ST[L.a](o,T,L.A*n,S);
+CR.live=function(g,t){const u=g.userData;if(u.im)return vieux(g,t);const b=u.by,L=u.an=u.an||allure(u.k,u),dt=Math.min(.1,Math.max(0,t-(u.t0??t)));u.t0=t;if(u.orb)for(const h of u.orb){const v=h.v,q=h.t||h;q.rotation.x+=v[0]*dt;q.rotation.y+=v[1]*dt;q.rotation.z+=v[2]*dt}const T=t*L.v+L.p+u.ph*.35,o=Z(),H=u.ten;let wt=0;if(H)for(const k in H)wt=Math.max(wt,H[k]);const n=(u.repos?.25:1)*(1-.85*wt);ST[L.a](o,T,L.A*n,S);if(H)for(const k in H)if(H[k]>.01)TENUE[k](o,t+L.p,S,H[k],u);
  /* un geste à lui, de temps en temps */
- if(u.ge){const G=u.ge;G.p+=dt/G.d;o.s=G.s;if(G.p>=1)u.ge=null;else GESTE[G.n][1](G.p,o,S,L)}else if(!u.repos&&!u.sage){u.gt=(u.gt??1.5+Math.random()*L.w)-dt;if(u.gt<0){u.gt=L.w*(.6+Math.random()*.8);const l=L.g,q=l[Math.min(l.length-1,Math.floor(Math.pow(Math.random(),1.5)*l.length))];CR.geste(g,q)}}
+ if(u.ge){const G=u.ge;G.p+=dt/G.d;o.s=G.s;if(G.p>=1)u.ge=null;else GESTE[G.n][1](G.p,o,S,L)}else if(!u.repos&&!u.sage&&!u.maitre){u.gt=(u.gt??1.5+Math.random()*L.w)-dt;if(u.gt<0){u.gt=L.w*(.6+Math.random()*.8);const l=L.g,q=l[Math.min(l.length-1,Math.floor(Math.pow(Math.random(),1.5)*l.length))];CR.geste(g,q)}}
  const a=u.att||0,na=o.nat??1,T0=T,R=(k,x,y,z)=>b[k]&&b[k].rotation.set(x,y,z);
  if(b.h2)b.h2.rotation.set(S(T0*1.3+2)*.1+o.hx*.6,S(T0*.6+2)*.24-o.hy*.5,o.hz*.5);if(b.h3)b.h3.rotation.set(S(T0*1.2+4)*.1+o.hx*.5,S(T0*.5+4)*.24+o.hy*.4,-o.hz*.4);
  if(b.body){b.body.scale.set(1+S(T0*2.1)*.018,1+S(T0*2.1)*.022,1+S(T0*2.1)*.03);b.body.rotation.x=a*.22+o.bx}
