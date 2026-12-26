@@ -19,7 +19,7 @@ const EVO=(()=>{
  const COU=new Set('quad raptor dragon cerf centaur croc heron bird echasse griffon felin destrier vouivre lung hydre ptero renard loup turtle chat rhino ours mammouth cameleon'.split(' '));
  const st2=s=>[.8,.9,1,1.08,1.15][s];
 
- function EVO(spec,st,A){const k=spec.id,{pr,hn,bn,ix,extra,H,E,C,BX,W,low}=A;if(!k||spec.hd||k[0]==='_'||!pr.length)return null;
+ function EVO(spec,st,A){const k=spec.id,{pr,hn,bn,ix,extra,H,E,C,BX,W,low}=A;if(!k||spec.hd||k[0]==='_'||k[1]==='_'||!pr.length)return null;
   const rg=rang(k),plan=rg?rg[0]:'',va=rg?rg[1]:0;let sd=7;for(const c of k)sd=sd*31+c.charCodeAt(0)>>>0;sd%=9973;const r=i=>hs(sd,i,77),gd=(i,n)=>Math.floor(fr(va*[.618034,.414214,.732051,.302776,.236068,.561553,.645751,.854102][i%8]+(rg?i*.37:0)+r(i+20)*(rg?.12:1))*n*.99999);
   const sp=typeof SP!=='undefined'&&SP[k],els=sp?sp.el:[23],e1=els[0]??23,e2=els[1]??e1,fam=FA[e1]||'os',fa2=FA[e2]||fam,EC=i=>EL[i]?EL[i].c:'#d0a060';
   /* ---- qui est la tête, qui est le corps ---- */
@@ -185,7 +185,7 @@ const EVO=(()=>{
   else{g.t=new T.Group();ad(new T.TorusGeometry(R*.62,R*.07,8,30),A,null,[1.571,0,0]);for(let i=0;i<7;i++){const a=i*.8976;ad(new T.ConeGeometry(R*.1,R*(i%2?.42:.68),5),i%2?B:A,[Math.sin(a)*R*.62,R*(i%2?.2:.33),Math.cos(a)*R*.62])}g.t.position.y=e.y;g.add(g.t);g.v=[0,.7,0]}
   return g}
  /* des dents qui ont une personnalité : fini les rangées toutes pareilles */
- EVO.dents=(k,hn)=>{const pl=k&&typeof COD!=='undefined'&&COD[k]?COD[k].split('.')[0]:'';if(!pl||/mariachi|fossile|requin|koi/.test(pl))return;let sd=5;for(const c of k)sd=sd*33+c.charCodeAt(0)>>>0;const G={},L=c=>c[0]*.3+c[1]*.6+c[2]*.1;for(const h of hn){if(!h.o.fix||h.o.dent||h.len>.36||h.r>.1||L(h.c1)<.55||L(h.c2)<.7)continue;const n=Math.hypot(...h.d)||1;if(Math.abs(h.d[1])/n<.6)continue;const q=h.b+(h.d[1]<0?'h':'b');(G[q]=G[q]||[]).push(h)}
+ EVO.dents=(k,hn)=>{const pl=k&&typeof COD!=='undefined'&&COD[k]?COD[k].split('.')[0]:'';if(!pl||k[1]==='_'||/mariachi|fossile|requin|koi/.test(pl))return;let sd=5;for(const c of k)sd=sd*33+c.charCodeAt(0)>>>0;const G={},L=c=>c[0]*.3+c[1]*.6+c[2]*.1;for(const h of hn){if(!h.o.fix||h.o.dent||h.len>.36||h.r>.1||L(h.c1)<.55||L(h.c2)<.7)continue;const n=Math.hypot(...h.d)||1;if(Math.abs(h.d[1])/n<.6)continue;const q=h.b+(h.d[1]<0?'h':'b');(G[q]=G[q]||[]).push(h)}
   const g=Object.values(G).filter(l=>l.length>3);if(!g.length)return;const v=(rang(k)?rang(k)[1]:0)*2+sd%3,st=v%5,iv=[.86,.74,.52],rm=new Set(),bl=h=>{h.c1=iv.slice();h.c2=[1,.94,.8];h.o={...h.o,dent:1,ro:.22,seg:7}};
   for(const l of g){const up=l[0].d[1]<0,mx0=Math.max(...l.map(h=>Math.abs(h.p[0])))||.1,seul=!g.some(m=>m!==l&&m[0].d[1]<0!==up),pr=(q,f)=>{let b=null,e=9;for(const h of l){const d=Math.abs(h.p[0]-q*f*mx0);if(d<e&&!h.kp){e=d;b=h}}if(b)b.kp=1;return b},P=(st===1&&!seul)?!up:up;
    if(st===3){l.forEach((h,i)=>{const a=hs(sd,i,5),b=hs(sd,i,9);if(a<.34)return rm.add(h);bl(h);h.len*=.7+b*1.05;h.r*=1+b*.45;h.d=[h.d[0]+(a-.65)*.5,h.d[1],h.d[2]]});continue}

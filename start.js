@@ -1,5 +1,5 @@
 /* ce qui change, montré une fois après chaque mise à jour */
-var NOUV=['Mise à jour 13 · 25 décembre',[[emb(5),'Raretés en <b>grand</b>'],[PIC.patte(),'Ils <b>marchent</b> et courent pour de vrai'],[PIC.carte(),'Nouvelles cartes, <b>moins de texte</b>']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
+var NOUV=['Mise à jour 14 · 26 décembre',[[cuI('O'),'Filme un <b>jeu</b>, un <b>film</b>, une <b>marque</b> : son monstre en sort'],[cuI('J'),'<b>273</b> monstres Culture : jeux, films, musique, marques'],[emb(6),'Les rares sont <b>bien plus grands</b> à la chasse']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
 function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['C’est parti',()=>{}]])}
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];
