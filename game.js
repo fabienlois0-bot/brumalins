@@ -15,7 +15,7 @@ function spawns(){const A=[[],[],[],[],[],[],[]],B=[[],[],[],[],[],[],[]],av=avi
  const o=[];let q=0;const pr=r=>{let u=r;while(u>0&&!P[u].length)u--;if(!u)u=P.findIndex((x,i)=>i&&x.length);return u};if(!P.some(x=>x&&x.length))return[];const C=[0,0,0,0,0,0,0];for(let r=1;r<7;r++)C[pr(r)]+=CH[r];
  for(let r=1;r<7;r++){const t=P[r].reduce((a,x)=>a+x[1],0);if(C[r])P[r].forEach(x=>o.push([x[0],x[1]/t*C[r],x[2]]))}return o.sort((a,b)=>b[1]-a[1])}
 const need=l=>Math.round(5*Math.pow(l,1.6))*4,stage=l=>Math.min(4,Math.floor(l/5)),LM=20,VIDE=18e4;
-const maxhp=m=>Math.round((58+m.l*12)*SP[m.k].hp*(1+m.g.h/75)*bonF(m)),force=m=>SP[m.k].at*(1+m.l*.1)*(1+m.g.a/75)*bonF(m);
+const maxhp=m=>Math.round((58+m.l*12)*SP[m.k].hp*(1+m.g.h/75)*bonF(m)*evK(m,1.05)),force=m=>SP[m.k].at*(1+m.l*.1)*(1+m.g.a/75)*bonF(m)*evK(m,1.05);
 /* les points de combat : un seul chiffre pour dire à quel point il est fort */
 const pc=m=>Math.max(10,Math.round(force(m)*maxhp(m)*[0,.55,.68,.85,1.1,1.5,2.05][SP[m.k].r])),
 /* niveau d’un monstre sauvage : il suit le tien, et de temps en temps un costaud passe */
@@ -44,13 +44,12 @@ const trouve=id=>S.mon.find(m=>m.id===id),vu=k=>!!S.seen[k]||!!(SP[k]&&SP[k].des
 const dans=s=>S.mon.filter(m=>m.en===s);
 function ajoute(m){S.mon.push(m);if(!SP[m.k].des)S.seen[m.k]=1;if(S.team.length<3)S.team.push(m.id);const q=S.enc.find(q=>SP[m.k].el.includes(q.e)&&tient(q,m));if(q){recolte(q);m.en=q.s;return'Il rejoint l’enclos '+EL[q.e].n+'.'}const lk=SP[m.k].el.filter(e=>TYN[e]>niv());return lk.length===SP[m.k].el.length?'Il attend en réserve : l’enclos '+EL[lk[0]].n+' s’ouvre au niveau '+TYN[lk[0]]+'.':'Achète-lui un enclos '+SP[m.k].el.map(e=>EL[e].n).join(' ou ')+' dans la boutique.'}
 function retire(m){const q=S.enc.find(q=>q.s===m.en);if(q)recolte(q);S.mon=S.mon.filter(x=>x!==m);S.team=S.team.filter(i=>i!==m.id);if(!S.team.length&&S.mon[0])S.team=[S.mon[0].id]}
-function gain(o,x){const a=stage(o.l),l=o.l;o.x+=x;while(o.l<LM&&o.x>=need(o.l)){o.x-=need(o.l);o.l++}if(o.l>=LM)o.x=0;return{up:o.l>l,evo:stage(o.l)>a}}
+function gain(o,x){const a=stage(o.l),l=o.l;o.x+=x;while(o.l<LM&&o.x>=need(o.l)){o.x-=need(o.l);o.l++}let ev=0;if(o.l>=LM){if(l<LM)o.x=0;while(o.x>=needZ(o)){o.x-=needZ(o);o.z=(o.z||0)+1;ev++}}return{up:o.l>l||ev>0,evo:stage(o.l)>a,ev}}
 /* niveau du joueur : chaque palier ouvre des enclos, des vergers, une île */
-const TYN=[1,1,1,4,1,7,4,13,10,5,1,13,9,5,25,9,4,3,5,3,14,17,28,3,3,4,20,15,7,5,3,4,21,4,7,5,3,4,3,9,7,4,5,11,7,14,10,3,4,3,9,11],xpN=xpB,nivInfo=x=>{let n=1;while(n<100&&x>=xpN(n)){x-=xpN(n);n++}return{n,x,m:xpN(n)}},niv=()=>nivInfo(S.xp).n,maxE=()=>Math.min(39,4+Math.floor(niv()*.9)),vergN=[1,4,8,12,15,18,22,26,30,35],tailleN=[1,4,9,15,22,30,40,52];
-function ouvre(n){const l=[];TYN.forEach((v,i)=>v===n&&l.push('enclos '+EL[i].n));if(4+Math.floor(n*.9)>4+Math.floor((n-1)*.9)&&4+Math.floor(n*.9)<=39)l.push('un emplacement d’enclos');ILD.forEach((a,k)=>k&&a[6]===n&&l.push('l’achat de l’'+a[5].replace('Île','île')));if(vergN.includes(n)&&n>1)l.push('un verger');const c=FR.findIndex(f=>f[5]===n);if(c>0)l.push('fruit : '+FR[c][0]);l.push(...sacOuvre(n));const t=tailleN.indexOf(n);if(t>0)l.push('enclos de taille '+(t+1));return l}
-function xp(v){const a=niv();S.xp+=Math.round(v);const b=niv();if(b>a)setTimeout(()=>SON.ui('niveau'),320);for(let n=a+1;n<=b;n++){S.sh+=40*n;S.fo+=30*n;S.gl[0]+=5;sacNiv(n);annonce('<b>Niveau '+n+' atteint !</b><br>+'+40*n+' éclats, +'+30*n+' '+IC.fruit+', +5 cartes vierges<br>Débloqué : '+ouvre(n).join(', ')+'.')}}
+const TYN=[1,1,1,4,1,7,4,13,10,5,1,13,9,5,25,9,4,3,5,3,14,17,28,3,3,4,20,15,7,5,3,4,21,4,7,5,3,4,3,9,7,4,5,11,7,14,10,3,4,3,9,11],xpN=xpB,nivInfo=x=>{let n=1;while(n<999&&x>=xpN(n)){x-=xpN(n);n++}return{n,x,m:xpN(n)}},niv=()=>nivInfo(S.xp).n,maxE=()=>Math.min(39,4+Math.floor(niv()*.9)),vergN=[1,4,8,12,15,18,22,26,30,35],tailleN=[1,4,9,15,22,30,40,52];
+function xp(v){const a=niv();S.xp+=Math.round(v);const b=niv();for(let n=a+1;n<=b;n++){const r=nlRec(n);S.sh+=r.sh;S.fo+=r.fo;S.gl[0]+=r.gl;S.gl[2]+=r.or;sacNiv(n)}}
 /* revenus des enclos, en éclats par minute, pendant 3 h au plus */
-const rend=m=>[0,2,3,5,9,16,30][SP[m.k].r]*(1+.12*m.l)*.45,debit=q=>dans(q.s).reduce((a,m)=>a+rend(m),0)*multE(q),dispo=q=>Math.floor(debit(q)*Math.min(coffre(),Math.max(0,(Date.now()-q.ts)/6e4)));
+const rend=m=>[0,2,3,5,9,16,30][SP[m.k].r]*(1+.12*m.l)*.45*evK(m,1.2),debit=q=>dans(q.s).reduce((a,m)=>a+rend(m),0)*multE(q),dispo=q=>Math.floor(debit(q)*Math.min(coffre(),Math.max(0,(Date.now()-q.ts)/6e4)));
 function recolte(q){const n=dispo(q);S.sh+=n;q.ts=Date.now();return n}
 var bloque=/\bClaude\//.test(navigator.userAgent)&&/iPhone|iPad|Android/.test(navigator.userAgent),perm=null,mkErr='';
 (async()=>{if(!window.claude||!claude.use){mkErr='Le marché des joueurs fonctionne seulement quand le jeu est ouvert dans Claude.';return}

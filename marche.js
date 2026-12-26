@@ -3,7 +3,7 @@ var LOTS=[],mkOK=false,onglet='enc',NAMES={},busyM=new Set();
 const H1=48e4; // les négociants renouvellent leurs lots toutes les 8 minutes
 function marcheOuvre(){if(!DB)return;DB.collection('marche').onSnapshot(s=>{LOTS=s.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id})).filter(valide);if(!s.metadata.fromCache){mkOK=true;regle()}if(mode==='book'&&$('bt').textContent==='Marché'&&$('pop').hidden)marche()},()=>{mkOK=false;mkErr='Le marché des joueurs est injoignable pour le moment.'})}
 const num0=v=>typeof v==='number'&&isFinite(v)&&v>=0,validM=m=>m&&SP[m.k]&&num0(m.l)&&m.l<=LM&&m.g&&['h','a','s'].every(q=>num0(m.g[q])&&m.g[q]<=15)&&(Math.abs(+m.g.t)<=1||m.g.t===3),valide=l=>validM(l.m)&&typeof l.s==='string'&&(l.t==='t'?EL[l.w]!=null&&num0(l.wl):num0(l.p)&&num0(l.end));
-const propre=m=>({id:uid(),k:m.k,l:Math.round(m.l),x:0,en:-1,r:0,g:{h:+m.g.h,a:+m.g.a,s:+m.g.s,t:+m.g.t}}),brut=m=>({k:m.k,l:m.l,g:{...m.g}});
+const propre=m=>({id:uid(),k:m.k,l:Math.round(m.l),x:0,z:clamp(Math.round(+m.z||0),0,999),en:-1,r:0,g:{h:+m.g.h,a:+m.g.a,s:+m.g.s,t:+m.g.t}}),brut=m=>({k:m.k,l:m.l,z:m.z||0,g:{...m.g}});
 /* règle les ventes finies : chacun ne touche que ce qui le concerne, une seule fois */
 async function regle(){if(!DB||!ref)return;const now=Date.now();for(const l of LOTS){if(busyM.has(l.id))continue;const d=DB.collection('marche').doc(l.id),top=l.b&&l.b.u;busyM.add(l.id);try{
   if(l.t==='t'){if(l.got&&l.s===ME&&!S.npc['r'+l.id]&&validM(l.got)){S.npc['r'+l.id]=1;ajoute(propre(l.got));save();await d.delete();annonce('Troc conclu : '+SP[l.got.k].n+' te rejoint.')}}
