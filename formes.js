@@ -655,3 +655,5 @@ drakoel=dragon|biche|c22,fff,fdb,fd4,fd4|vm|bottes|cbo:1.8:853:1 am:1.6:264 ec:2
 cerbrasier=rodeur|canin|211,f52,433,fd3,f72|ba|lave|tt:2:.88 or:1.1 cri:f:1.6 dp:1.4:f qf:1.5 co:s:1 poi soc|roche fac:2.4 large:1.3 t:1.15
 krakabysse=pieuvre|machoire|113,2cd,336,fd3,5ff|ba|runes*|ten:8:1.5 cr:1.4:n crete:1.4:s ym:5 dl:1.1:s soc|t:1.35
 phenixor=rapace|bec|e42,fc3,fd6,fff,fe5|ba|flamme*|af:2 qp:11:1.6:f cri2:f:1.3 ray:14:1.4 hal soc|t:1.2`);
+/* les deux cents nouveaux */
+NEUFS.forEach(l=>NEO_.pose(slug(l[0]),l[5]));{let i=0;for(const k in SP){if(NEUFK[k])KIT[k]=kit1(k,i);i++}}
