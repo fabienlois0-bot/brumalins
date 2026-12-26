@@ -124,7 +124,7 @@ function sculpt(spec,st,low=0,RG=null){if(spec.hd)low=0;
   P[v*3]=x;P[v*3+1]=y;P[v*3+2]=z;NR.push(a,b,c);
   AC=l2;na=n1>>12;let ao=cl(F(x+a*.14,y+b*.14,z+c*.14)/.14,0,1)*.5+cl(F(x+a*.4,y+b*.4,z+c*.4)/.4,0,1)*.5;ao=.25+.75*ao;D.fill(9);F(x,y,z);
   const w=new Float32Array(bn.length);let R=0,Gg=0,Bb=0,W=0,s=0,ro=0,gl=0,fu=0;
-  for(let i=0;i<np;i++){const p=pr[i],q=p.sub?Math.exp(-Math.abs(D[i])*45)*3:Math.exp(-D[i]*(spec.net||24))*p.w;R+=p.c[0]*q;Gg+=p.c[1]*q;Bb+=p.c[2]*q;s+=p.s*q;ro+=(p.ro<0?spec.ro??.55:p.ro)*q;gl+=p.g*q;fu+=p.f*q;W+=q;if(p.ob)w[p.b0]+=Math.exp(-D[i]*13)}
+  for(let i=0;i<np;i++){const p=pr[i],q=p.sub?Math.exp(-Math.abs(D[i])*45)*3:Math.exp(-D[i]*(spec.net||24))*(p.w??1);R+=p.c[0]*q;Gg+=p.c[1]*q;Bb+=p.c[2]*q;s+=p.s*q;ro+=(p.ro<0?spec.ro??.55:p.ro)*q;gl+=p.g*q;fu+=p.f*q;W+=q;if(p.ob)w[p.b0]+=Math.exp(-D[i]*13)}
   let k=(1+(noise(x*3+7,y*3,z*3)-.5)*.7)*(1+(noise(x*13,y*13+3,z*13)-.5)*.35)*ao,u=cl((-b-.1)*1.5,0,1)*bs*(1-cl(gl/W,0,1));let cc=[mx(R/W,bel[0],u)*k,mx(Gg/W,bel[1],u)*k,mx(Bb/W,bel[2],u)*k];if(spec.pat)cc=spec.pat(x,y,z,cc,noise,b)||cc;if(EV&&gl/W<.6){const q=EV(x,y,z,cc,noise,b);cc=q[0];gl+=q[1]*W}CO.push(...cc);AT.push(s/W,ro/W,gl/W);AF.push(fu/W*ao);
   const o=[...w.keys()].sort((m,n)=>w[n]-w[m]).slice(0,4);while(o.length<4)o.push(0);const t=o.reduce((m,n)=>m+w[n],0)||1;SI.push(...o);SW.push(...o.map((n,i)=>i&&o.indexOf(n)<i?0:w[n]/t))}
  const tri=(a,b,c)=>{const ax=P[b*3]-P[a*3],ay=P[b*3+1]-P[a*3+1],az=P[b*3+2]-P[a*3+2],bx=P[c*3]-P[a*3],by=P[c*3+1]-P[a*3+1],bz=P[c*3+2]-P[a*3+2],q=(ay*bz-az*by)*(NR[a*3]+NR[b*3])+(az*bx-ax*bz)*(NR[a*3+1]+NR[b*3+1])+(ax*by-ay*bx)*(NR[a*3+2]+NR[b*3+2]);q<0?I.push(a,c,b):I.push(a,b,c)};
