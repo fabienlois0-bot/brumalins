@@ -17,7 +17,7 @@ const DOI={},dosI=q=>DOI[q]=DOI[q]||dosC(q).image.toDataURL();
 function sacS(){while(S.gl.length<GLO.length)S.gl.push(0);if(!S.ob){const n=niv();S.ob=OBC.map(o=>n>=o[1]?3:0);if(n>=GLN[3])S.gl[3]+=3;if(n>=GLN[4])S.gl[4]+=3;if(n>=GLN[5])S.gl[5]+=1}while(S.ob.length<OBC.length)S.ob.push(0);return S}
 const nbS=id=>{const i=+id.slice(1);return id[0]==='c'?S.gl[i]:id[0]==='f'?i?S.fr[i]||0:99:S.ob[i]},imS=id=>{const i=+id.slice(1);return id[0]==='c'?dosI(i):id[0]==='f'?FRI[i]:vueOb(i)},nomS=id=>{const i=+id.slice(1);return id[0]==='c'?GLO[i][0]:id[0]==='f'?FR[i][0]:OBC[i][0]};
 /* l’objet donné à chaque niveau */
-function sacNiv(n){sacS();GLN.forEach((v,q)=>{if(q>2&&v===n)S.gl[q]+=q===5?1:3});if(n>20&&n%10===0)S.gl[5]++;OBC.forEach((o,i)=>{if(o[1]===n)S.ob[i]+=3})}
+function sacNiv(n){sacS();GLN.forEach((v,q)=>{if(q>2&&v===n)S.gl[q]+=q===5?1:3});if(n>20&&n%10===0)S.gl[5]++;OBC.forEach((o,i)=>{if(o[1]===n)S.ob[i]+=3});if(n>PGN[0]&&PGN.includes(n))S.ob[5]++}
 const sacOuvre=n=>[...GLN.map((v,q)=>q>2&&v===n?GLO[q][0].toLowerCase():0),...OBC.map(o=>o[1]===n?o[0].toLowerCase():0),n>20&&n%10===0?'carte maître':0].filter(Boolean);
 function sacUI(){sacS();if(!S.mn||!nbS(S.mn))S.mn=S.gl[0]?'c0':'c'+Math.max(0,S.gl.findIndex(Boolean));const b=$('pvF'),n=nbS(S.mn);b.innerHTML='<img alt="" class="'+S.mn[0]+'" src="'+imS(S.mn)+'">'+(S.mn==='f0'?'':'<b>'+n+'</b>');b.setAttribute('aria-label','Lancer : '+nomS(S.mn));b.classList.toggle('vide',!n);fermeS()}
 function fermeS(){$('pvS').hidden=true;$('pov').classList.remove('sac')}
@@ -88,13 +88,13 @@ function volD(dt,t){const P=POV,v=P.vo;if(!v)return;const g=v.g,q=w=>V((w[0]-P.x
 function poseV(v){const P=POV,[x,,z]=v.p,p=V((x-P.x)*UC,.08,(z-P.z)*UC),ty=v.id[0];
  if(ty==='c')return perdP(v.i,x,z);
  if(ty==='f'){if(P.fr){P.g.remove(P.fr.g)}const g=fruitG(v.i);g.scale.setScalar(.34);g.traverse(o=>{if(o.isMesh)o.castShadow=false});P.g.add(g);P.fr={i:v.i,g,x,z,y:.17,st:'pose',t:0};SON.touche('mou',.4,{pos:p});VFX.onde(p,FR[v.i][6],1.1,{sol:1,vie:.7});return}
- if(v.i===1)return perdP('o1',x,z);const g=obG(v.i);g.scale.setScalar(v.i===4?.5:.42);g.position.set(x*UC,g.bas*(v.i===4?.5:.42),z*UC);P.g.add(g);P.obs=P.obs||[];const o={ty:v.i,g,x,z,t:[45,0,11,0,16][v.i]};P.obs.push(o);
+ if(v.i===1)return perdP('o1',x,z);if(v.i===5)return pgPose3(x,z);const g=obG(v.i);g.scale.setScalar(v.i===4?.5:.42);g.position.set(x*UC,g.bas*(v.i===4?.5:.42),z*UC);P.g.add(g);P.obs=P.obs||[];const o={ty:v.i,g,x,z,t:[45,0,11,0,16][v.i]};P.obs.push(o);
  if(v.i===0){SON.frotte('vent',.5,.6,{pos:p});VFX.onde(p,'#ffb0d8',5,{sol:1,vie:1.2})}
  if(v.i===2){SON.frotte('vent',.9,.8,{pos:p});buzz(30);VFX.e('fumee',26,p,3.4,['#f2f4fa','#cfd6e6'],{r:.4,fr:2,vie:1.6,t:[.8,2.6],a:.7,add:.1,ch:0})}
  if(v.i===4){SON.ui('etoile');VFX.onde(p,'#ffd23a',3,{sol:1,vie:.8})}}
 /* une carte manquée n’est pas perdue : on la ramasse en passant */
 function perdP(q,x,z){const P=POV;P.per=P.per||[];if(P.per.length>7){const o=P.per.shift();P.g.remove(o.m)}let m;if(typeof q==='string'){m=obG(1);m.scale.setScalar(.36);m.position.set(x*UC,.16,z*UC)}else{m=new THREE.Mesh(perdP.g=perdP.g||new THREE.PlaneGeometry(.42,.6),new THREE.MeshBasicMaterial({map:dosC(q),transparent:true,toneMapped:false,side:2}));m.rotation.set(-1.571,0,R()*6);m.position.set(x*UC,.05,z*UC)}P.g.add(m);P.per.push({q,x,z,m,t:0})}
-function obsF(dt,t){const P=POV;
+function obsF(dt,t){const P=POV;pgF3(dt,t);
  for(const o of P.per?[...P.per]:[]){o.t+=dt;const X=(o.x-P.x)*UC,Z=(o.z-P.z)*UC,d=Math.hypot(X,Z);if(R()<dt*2.4&&d<14)VFX.e('etincelle',1,V(X+(R()-.5)*.3,.12+R()*.3,Z+(R()-.5)*.3),.25,['#ffffff',typeof o.q==='string'?'#ffe9b0':GLO[o.q][1]],{d:V(0,1,0),vie:.8,t:[.09,.01]});if(o.t>.4&&d<1.5||o.t>90){P.per.splice(P.per.indexOf(o),1);P.g.remove(o.m);if(o.t<=90){typeof o.q==='string'?S.ob[1]++:S.gl[o.q]++;save();SON.ui('piece');buzz(12);VFX.e('etincelle',7,V(X,.3,Z),1.6,['#ffffff'],{cone:1,vie:.4,t:[.1,.02]});sacUI()}}}
  for(const o of P.obs?[...P.obs]:[]){o.t-=dt;const p=V((o.x-P.x)*UC,.1,(o.z-P.z)*UC),r=(n,f)=>{for(let i=Math.floor(dt*n+R());i>0;i--)f()};
   if(o.ty===0)r(9,()=>VFX.e('fumee',1,p.clone().add(V((R()-.5)*.1,.4,(R()-.5)*.1)),.35,['#f4c8e4','#e8d8ff'],{d:V((R()-.5)*.4,1,(R()-.5)*.4),vie:2.2,t:[.12,.7],a:.32,add:.4,ch:0}));
