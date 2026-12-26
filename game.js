@@ -94,7 +94,7 @@ function free(m){if(!m)return;sc.remove(m);if(m.userData.mats)m.userData.mats.fo
 var pr=1.75;
 /* vignettes : fabriquées une par une, gardées sur l’appareil */
 const th={},ts=new THREE.Scene(),tc=new THREE.PerspectiveCamera(30,1,.1,50),BL='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';{const a=new THREE.DirectionalLight('#fff0dc',2.5),b=new THREE.DirectionalLight('#a8d4ff',2.2),c=new THREE.DirectionalLight('#ffc8a0',.9);a.position.set(-3,6,5);b.position.set(4,3.5,-4.5);c.position.set(-5,1.5,-3);ts.add(a,b,c)}
-let idb=null;try{const q=indexedDB.open('brumalins-vignettes-10',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{idb=q.result;const c=idb.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const r=c.result;if(!r){thReady();return}th[r.key]=th[r.key]||r.value;r.continue()}}}catch(e){}
+let idb=null;try{const q=indexedDB.open('brumalins-vignettes-11',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{idb=q.result;const c=idb.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const r=c.result;if(!r){thReady();return}th[r.key]=th[r.key]||r.value;r.continue()}}}catch(e){}
 function thReady(){fillPics();if(mode==='home'&&window.refreshSprites)refreshSprites()}
 /* une vignette se dessine à part : l’écran de jeu n’est ni redimensionné ni redessiné */
 let phT=null,phC=null;function photoM(n=260){if(!phT||phT.width!==n){if(phT)phT.dispose();const o={format:THREE.RGBAFormat,encoding:THREE.sRGBEncoding};phT=ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(n,n,o):new THREE.WebGLRenderTarget(n,n,o);phC=document.createElement('canvas');phC.width=phC.height=n}
