@@ -72,7 +72,7 @@ function finFilm(){if(!FILM)return;const v=$('vid');v.pause();v.loop=false;v.rem
 /* on filme avec la caméra du téléphone : la vidéo devient le décor, l’analyse suit ses images et le monstre en sort */
 async function film(f){say('Je regarde…');stopAR();clear();const v=$('vid'),u=URL.createObjectURL(f);v.srcObject=null;v.muted=true;v.loop=true;v.playsInline=true;v.src=u;v.hidden=false;
  const ok=await Promise.race([new Promise(r=>{v.onloadeddata=()=>r(1);v.onerror=()=>r(0)}),dort(15e3).then(()=>0)]);v.onloadeddata=v.onerror=null;await v.play().catch(()=>{});
- if(mode!=='hunt'||!ok||!v.videoWidth){FILM=u;finFilm();v.hidden=true;if(mode==='hunt'){explorer();say('Vidéo illisible')}return}
+ if(mode!=='hunt'||!ok||!v.videoWidth){FILM=u;finFilm();v.hidden=true;if(mode==='hunt'){pov();say('Vidéo illisible')}return}
  FILM=u;ar=true;yaw=pit=0;gy=null;rlT=-1e9;roomLight();lit();H={ph:'scan',t:0,nx:1e9,vt:{},ch:0};scanUI();say('');const h=H;if(window.IA)await Promise.race([Promise.resolve(IA()).catch(()=>{}),dort(15e3)]);h.nx=h.t+.2}
 async function vraiObjet(f){if(!f||mode!=='hunt')return;if(/^video/.test(f.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name))return film(f);say('Je regarde…');let i=null;try{i=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){const u=URL.createObjectURL(f);i=await new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});URL.revokeObjectURL(u)}
  if(mode!=='hunt')return;if(!i)return say('Image illisible');const c=$('pho'),k=Math.min(1,1280/Math.max(i.width,i.height));c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(i.close)i.close();
