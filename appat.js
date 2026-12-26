@@ -186,7 +186,7 @@ function sortieF(dt,t){const o=AP,n=H.sty||'jaillit',D=DUS[n],p=Math.min(1,H.t/D
  lueurF(dt,0,0);if(p>=1){H.h=0;H.kq=1;H.kg=1;H.ryS=H.rxS=0;H.t=0;if(o&&o.b){finB(o)}folieEntre();if(o&&o.st==='pose'){H.ph='mange';H.nb0=0;CR.geste(mon,'renifle',1.9);SON.frotte('vent',.35,.22,{at:.3});SON.frotte('vent',.3,.2,{at:.9})}else catchStart()}}
 /* il mange le fruit, bouchée par bouchée */
 function mangeF(dt,t){const o=AP;if(!o)return catchStart();const T=H.t;if(T>1.0&&!H.m1){H.m1=1;CR.geste(mon,'mange')}const n=clamp(Math.floor((T-1.25)/.38)+1,0,4);if(T>1.25&&n>H.nb0){H.nb0=n;o.reste=[1,.78,.52,.26,0][n];eclat3(o.g.position,[FR[o.i][6],'#fff4dc'],7,1.5,.045,debU());SON.croque(H.kk,n);buzz(12);if(n>3)o.g.visible=false}
- if(T>2.75&&!H.m2){H.m2=1;const f=fav(H.kk)===o.i;H.ap=f?1:0;H.fb=(1+.05*o.i)*(f?1.6:1);if(S.fr[o.i]>0){S.fr[o.i]--;save()}CR.geste(mon,f?'content':'regarde',f?1:1.6);if(f){parle('a',{at:.3,son:0});motG('Fruit préféré !',{c:'#ff8ab0',s:42,e:1});auraG(80);SON.ui('coeur');SON.voix(H.kk,'content',{at:.3,pos:mon.position,p:1});burst(centre(),'#ff7a9a',14,2.4)}}
+ if(T>2.75&&!H.m2){H.m2=1;const f=fav(H.kk)===o.i;H.ap=f?1:0;H.fb=(1+.05*o.i)*(f?1.6:1);if(S.fr[o.i]>0){S.fr[o.i]--;save()}CR.geste(mon,f?'content':'regarde',f?1:1.6);if(f){parle('a',{at:.3,son:0});note('Son fruit préféré');SON.ui('coeur');SON.voix(H.kk,'content',{at:.3,pos:mon.position,p:1});burst(centre(),'#ff7a9a',14,2.4)}}
  if(T>(H.ap?3.6:3.3)){vireAP();catchStart()}}
 
 /* ---------- les doigts ---------- */

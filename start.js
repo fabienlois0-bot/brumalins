@@ -1,6 +1,6 @@
 /* ce qui change, montré une fois après chaque mise à jour */
-var NOUV=['Mise à jour 16 · 26 décembre',[[MASQ,'<b>Vole</b> les musées des autres villages'],[ICO.bou,'<b>Protège</b> le tien : gardiens, lasers, robots'],[ICO.tro,'<b>Troque</b> tes cartes de village en village']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
-function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['Plus tard',()=>{}],['Voir',()=>villages(0)]])}
+var NOUV=['Mise à jour 17 · 26 décembre',[[PIC.cible,'<b>Nouvelle capture</b>, plus belle et plus lisible'],[PIC.cadeau(),'<b>Un petit monde</b> derrière chaque nouveau monstre'],[PIC.patte(),'<b>Tout est plus calme</b> et plus net']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
+function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['Plus tard',()=>{}],['Chasser',()=>chasse()]])}
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];
 if(isNew())pop(1,'','Ton île !','',[['C’est parti',()=>{save();maj();aller(COUV[0],COUV[1],.46,2.6)}]]);else{if(S.nv!==NOUV[0]){S.nv=NOUV[0];save();nouveautes()}if(cadPret())aller(HUB[0],HUB[1],.6,2.6);else aller(HUB[0],HUB[1],.42,2);if(window.claude&&!S.es)setTimeout(()=>{if(mode==='home'&&$('pop').hidden)proposeE()},3500)}
