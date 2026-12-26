@@ -188,6 +188,7 @@ const UI={
  bave(t,o){osc(t,rr(480,620),.045,{ty:'triangle',v:.12,out:o})},
  chut(t,o){osc(t,330,.28,{f2:165,v:.2,ty:'triangle',out:o});nz(t,.25,{c:'r',f:900,f2:300,q:1,v:.2,out:o})},
  appareil(t,o){corps(t,2600,[[1,.012,1]],.4,o);nz(t,.03,{f:3800,q:1,v:.5,out:o});nz(t+.07,.035,{f:2600,q:1,v:.4,out:o})},
+ alarme(t,o){for(let i=0;i<4;i++){osc(t+i*.17,i%2?660:880,.15,{ty:'square',v:.16,lp:2600,out:o});cloche(t+i*.17,i%2?1320:1760,.25,.05,o,1.2)}boum(t,120,60,.2,.4,o)},
  soin(t,o){for(let i=0;i<6;i++)cloche(t+i*.08,523*exp2([0,4,7,11,12,16][i]),.8,.07,o,1);nz(t,.8,{f:1800,f2:6200,q:2.5,v:.1,a:.4,out:o})}
 };
 const ui=(n,...a)=>{if(!pret(0)||!UI[n])return;const x=C.currentTime;if(n==='clic'&&x-(ui.t||0)<.045)return;ui.t=x;UI[n](maint(),sortie({bus:'ui',rev:/bravo|niveau|etoile|soin|cadeau/.test(n)?.3:.07,vie:3}),...a)};

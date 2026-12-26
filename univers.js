@@ -389,7 +389,7 @@ F:`Sabrinuit|22,7|6|+felin.17.nul|16161c,34343e,3a3a44|cape:16161c:4a0a0e lame:f
 Hibougie|21,25|6|+owl.2.nul|8a6a4a,f0e4d0,a8202a|lunr:16161c foud:e8c03a ech:a8202a:f0c030 mant:1c1c26:7a1a22 bato:6a4428:ffe88a
 Anneloup|32,23|6|+loup.0.nul|6a5a48,d0c0a0,f0c030|cape:3f6a3a:2a3e28 anne:f0c030:ffe88a dagu:7ad0ff:c8a050 crin:5a3a24:.8 embl:rond:f0c030
 Fossilex|45,23|5|+raptor.5.nul|5a7a42,e8dca8,c8302a|pail:e8d8a0:8a5a2a ech:c8302a lamp:ffe88a stri:3a5a2a:4 oeuf
-Mandiboule|50,4|5|+requin.0.nul|6a7e92,f4f8fa,c8302a|baki:c8302a:.6 note:c8302a:f8f8f4 flot:8ad0ff:ffffff
+Mandiboule|50,4|5|+requin.0.nul|6a7e92,f4f8fa,c8302a|baki:c8302a:f8f8f4 note:c8302a:f8f8f4 flot:8ad0ff:ffffff
 Doigtoile|22,20|5|+turtle.0.nul|9a7048,d8b088,ffb84a|capu:d8302a:8a1a1a orbe:ffb84a:fff0c0 cart:8a5a3a fleu:ff7ac8:ffe04a embl:rond:ff7a3a
 Glaçoeur|5,50|5|+navire.0.nul|1c1c26,f8f4ec,d8602a|chai:2a5ad8:c8e8ff cris:c8f0ff nuag:e8f0f4 flot:c8f0ff:ffffff
 Lianocyan|1,9|6|+felin.0.nul|2a7ad8,8ad8ff,7affd8|tres:16161c:5a3a24 stri:1a4a9a:6 raie:7af0ff arc:5a3a24:7af0ff eclf:7affd8 flot:7affd8:ff8ac8
@@ -415,7 +415,7 @@ Shérifigue|16,31|5|+destrier.0.nul|a8703a,f4e0c0,f0c030|cow:7a4a28:5a3018 embl:
 Marécogre|2,23|5|+frog.0.nul|9ac83a,dcf0a0,6a4a28|cous:c8b080:8a6a40 gile:5a4028 cein:4a2e1a fleu:ff8ac8:ffe04a comp:8a929c:e8e8ec
 Clownageoire|50,4|4|+poisson.0.nul|ff7a1a,f8f8f4,16161c|stri:f8f8f4:3 gog:7ae0ff:16161c vol:c8f0ff:ffffff:8 flot:ff8ac8:7ae0ff
 Banaboule|41,44|5|b.citr|f8d83a,fff0a0,2a5ab8,2a5ab8,16161c,16161c,7a4a20|gog:a8b0b8:16161c salo:2a5ab8:8a929c bana:f8e04a:7a5a1a foue:ff5a3a crin:16161c:.4
-Ronflours|1,46|5|+penguin.1.nul|6a7484,f4f0e4,3a3a40|pous:4aa84a parap:16161c:5a6068 baki:f8f8f4:.7 flot:2a2a2e:f8f8f4 orei:6a7484:f0ece0:.8
+Ronflours|1,46|5|+penguin.1.nul|6a7484,f4f0e4,3a3a40|pous:4aa84a parap:16161c:5a6068 baki:f8f8f4:f8f8f4 flot:2a2a2e:f8f8f4 orei:6a7484:f0ece0:.8
 Masquaisse|26,37|5|+ombre.0.nul|16161e,3a3a48,a86ac8|masq:f8f4f0:a86ac8 orbe:f0c030:ffe88a vol:f0c030:ffe88a:7
 Gratsinge|23,36|5|+gorille.0.nul|2e2826,8a7a70,c8302a|chai:8a929c fleu:f8d0e0:f0c030 epau:8a929c:3a3a40
 Radiozaure|14,50|6|+ape.5.plaques|2a3a3c,6a8a84,5ae0ff|epin:7ae0ff:3a4a5a flam:4ac8ff:c8f8ff:.5 eclf:7ae0ff comp:c8a060:f0e0c0 lang:4ac8ff
@@ -446,7 +446,7 @@ Cristalchimie|11,12|5|+hedge.0.nul|c8a070,f0e0c8,f0d83a|fed:22242a:16161c lunr:1
 Trôneige|5,14|6|+loup.1.nul|f0f6fc,ffffff,7ad0ff|cape:22222a:4a4a54 poil:3a3228 gros:c8d8e8:8a929c cour:5a5e6a:c8302a vol:f8ffff:c8e8ff:7 neig
 Gaufronze|20,3|5|+plante.0.nul|8a2a3a,f0a8b8,ff4a3a|flot:ff4a3a:4aff6a eclf:ff4a3a vest:3a5a9a:f8c030 lamp:ffe04a gog:ff4a3a:3a2a2a
 Feutrouge|16,40|5|+pieuvre.1.nul|e82a6a,ffb0d0,16161c|capu:e82a5a:b81a40 embl:tria:f8f8f4 orbd:f8f8f4 stel:3affb0 viso:16161c:16161c
-Salvadorage|32,27|5|+raptor.1.nul|c8202a,f0d0c0,16161c|capu:d8242a:8a1218 masq:f8ece0:c8302a mous:16161c:1.1 fusi:2a2e34:8a929c sacd:7ac86a:1 vest:d8242a:8a1218
+Salvadorage|32,27|5|+raptor.1.nul|c8202a,f0d0c0,16161c|capu:d8242a:8a1218 masq:f8ece0:c8302a mous:16161c:1.1 fusi:2a2e34:8a929c sacd:7ac86a:f8f8f4 vest:d8242a:8a1218
 Trousponge|50,37|5|+mimic.3.nul|f8e03a,fff4a0,9a6a2a|crav:e8302a cein:16161c pele:c8d0d8 vol:c8f0ff:ffffff:8 dent
 Rampourri|26,2|4|+momie.0.nul|8a9a7a,c8c8a0,7a2a2a|hach:8a929c:7a4a28 cow:7a5a34:4a3018 cran pagn:5a4a3a embl:etoi:f0c030
 Mornatte|7,15|5|+echasse.6.nul|16161c,e8e0e8,5a5a6a|tres:16161c:16161c:1 coll:f8f8f4:16161c parap:16161c:2a2a34 vest:16161c:f8f8f4 cous:16161c:3a3a44
@@ -502,10 +502,10 @@ Moussirène|42,50|4|+hippocampe.0.nul|2a8a5a,f0f4e8,f0c030|crin:f8f8f4:1.4 cour:
 Virgulépard|40,9|5|+felin.0.nul|f0a030,fff0d0,fff0d0|fron:f8f8f4 ball:e8762a:16161c:pied eclf:f8f8f4 gant:f8f8f4 aild:f8f8f4:e8e8f0:.7 brac:f07a1a:f8f8f4
 Trifeuillon|40,47|5|+hedge.2.epines|2a4ad8,f8f8f4,f8f8f4|stri:f8f8f4:3 band:16161c:f8f8f4 pous:3a9a4a chai:f0c030 ball:f8f8f4:16161c
 Bondifauve|40,23|4|+felin.2.nul|1a1a20,3a3a44,3a3a44|fron:d8242a ech:d8242a eclf:f8f8f4 grif:f8f8f4 brac:d8242a:f8f8f4
-Polocroque|47,40|4|+croc.0.nul|2a9a4a,e8f8c8,d8242a|coll:f8f8f4:2a9a4a raqu:f8f8f4:3a7a4a fron:f8f8f4 vest:f8f8f4:2a9a4a baki:f8f8f4:.5
+Polocroque|47,40|4|+croc.0.nul|2a9a4a,e8f8c8,d8242a|coll:f8f8f4:2a9a4a raqu:f8f8f4:3a7a4a fron:f8f8f4 vest:f8f8f4:2a9a4a baki:f8f8f4:f8f8f4
 Mallelouve|47,32|6|+valise.0.nul|6a4426,c89a58,e0c070|fleu:e0c070:f8f0d8 anne:f0c030:7ae0ff cour:e0c070:6a4a2a stel:e0c070
 Serpentille|47,12|6|+cobra.0.nul|c82a2a,f0e4c8,2a7a4a|band:2a7a4a:c82a2a chai:f0c030 cape:2a6a3a:c82a2a coll:f0c030:2a7a4a
-Perlinette|47,30|6|+heron.1.nul|f8f8f6,ffffff,16161c|chai:f8f8f4:f0f0f8 coll:f8f8f4:f0f0f8 cow:16161c:f8f8f4 noeu:16161c fiol:f0d890 sacd:16161c:.8 lun:16161c
+Perlinette|47,30|6|+heron.1.nul|f8f8f6,ffffff,16161c|chai:f8f8f4:f0f0f8 coll:f8f8f4:f0f0f8 cow:16161c:f8f8f4 noeu:16161c fiol:f0d890 sacd:16161c:f0d890 lun:16161c
 Briquemalin|47,36|5|+mimic.17.nul|d8202a,f0a0a0,f8f8f4|casi:d8242a:f8f8f4 sac:f8f8f4:d8242a chai:c8d0d8 bill:f8f8f4 stri:f8f8f4:1
 Alpigivre|5,10|4|+mammouth.0.nul|6a4a34,e0c8a8,f0b83a|gog:16161c:7ae0ff bonn:16161c:f8f8f4 sac:f0b83a:16161c vest:16161c:f0b83a pioc:c8d0d8:3a3e48 neig
 Pommécran|38,41|6|+baudruche.0.nul|f0f4f8,c8d0d8,5ac84a|pous:5ac84a cous:f8f8fa:c8d0d8 vol:7ad0ff:f8f8fa:5 lunr:8a929c

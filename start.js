@@ -1,6 +1,6 @@
 /* ce qui change, montré une fois après chaque mise à jour */
-var NOUV=['Mise à jour 14 · 26 décembre',[[cuI('O'),'Filme un <b>jeu</b>, un <b>film</b>, une <b>marque</b> : son monstre en sort'],[cuI('J'),'<b>273</b> monstres Culture : jeux, films, musique, marques'],[emb(6),'Les rares sont <b>bien plus grands</b> à la chasse']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
-function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['C’est parti',()=>{}]])}
+var NOUV=['Mise à jour 15 · 26 décembre',[[TEMPLE,'<b>Ton musée</b> est ouvert : entre et promène-toi'],[emb(5),'Tes meilleurs monstres <b>Culture</b> y sont exposés'],[MASQ,'Un <b>voleur</b> se cache dans la foule : touche-le !']].map(x=>'<span class="nvi">'+x[0]+'<i>'+x[1]+'</i></span>')];
+function nouveautes(){pop(21,'','Nouveautés','<span class="nvl">'+NOUV[1].map(x=>'<span>'+x+'</span>').join('')+'</span><small>'+NOUV[0]+'</small>',[['Plus tard',()=>{}],['Visiter',()=>musee()]])}
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];
 if(isNew())pop(1,'','Ton île !','',[['C’est parti',()=>{save();maj();aller(COUV[0],COUV[1],.46,2.6)}]]);else{if(S.nv!==NOUV[0]){S.nv=NOUV[0];save();nouveautes()}if(cadPret())aller(HUB[0],HUB[1],.6,2.6);else aller(HUB[0],HUB[1],.42,2);if(window.claude&&!S.es)setTimeout(()=>{if(mode==='home'&&$('pop').hidden)proposeE()},3500)}
