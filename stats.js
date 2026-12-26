@@ -27,5 +27,5 @@ function chiffres(){const c=cxS(),z=(cl,v,u,t)=>'<section class="'+cl+'"><p><b>'
  +z('',c.f,'','t’ont échappé.')+z('',hv,'/ '+nb(HZN),'histoires vécues.')+'<section class="kfl kfj"><p><b>'+nb(ja)+'</b></p><small>histoires que tu ne vivras jamais. Elles sont pour les autres.</small></section>'
  +'<p class="cxz">Compté depuis le '+new Date(c.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+', sur ce téléphone. Rien n’est envoyé.</p></div>',()=>{home();profil()},'cxp');
  const li=i=>{$('cxl').textContent=(c.h[i]>=60?Math.round(c.h[i]/60)+' min':'Rien')+' entre '+i+' h et '+(i+1)%24+' h'+(i===hp&&c.t>60?', ton heure.':'.');document.querySelectorAll('.cxh button').forEach((b,j)=>b.classList.toggle('on',j===i))};li(hp);document.querySelectorAll('.cxh button').forEach(b=>b.onclick=()=>{li(+b.dataset.i);SON.ui('tac')});
- if(be){const b=document.querySelector('.kfc button');cxCarte(b.firstChild,be);b.onclick=()=>voirCarte(be)}}
+ rfPage();rfTuile();if(be){const b=document.querySelector('.kfc button');cxCarte(b.firstChild,be);b.onclick=()=>voirCarte(be)}}
 function cxCarte(cv0,m){try{const c=carteP(m.k,m);if(c&&c.width)cv0.getContext('2d').drawImage(c,0,0,cv0.width,cv0.height);else if(c&&c.then)c.then(q=>cv0.getContext('2d').drawImage(q,0,0,cv0.width,cv0.height))}catch(e){console.error('carte',e)}}

@@ -357,5 +357,5 @@ const GB={
 const gb=(n,...a)=>{if(pret(0)&&GB[n])GB[n](...a)};
 return{branche,lieu,voix,croque,coquille,eclosion,evolue,touche,frotte,ui,antre,surgit,presage,theme,coupeTheme,pack:PACK,carte:CARTE,pouvoir,foule:foule1,ambiance,parc,vit,silence,gb,timbre,matD,mat:m=>matD(m),el:e=>ELB[e],get pret(){return pret(0)},get n(){return nb},UI,CP,ELB,PLV,
  /* note simple, adoucie, pour les petits riens */
- note(f,d,ty,to,v,at){if(!pret(0))return;const t=maint()+at,b=typeof mode!=='undefined'&&mode==='monde',o=b?BUS.gb:sortie({bus:'ui',rev:.16,vie:d+1});osc(t,f,d,{ty:ty==='sawtooth'||ty==='square'?b?'square':'triangle':ty,f2:to,v:v*(b?1.4:1.8),a:b?.002:.005,out:o});if(!b&&d<.14)corps(t,f*2.9,[[1,.03,1]],v*.5,o)}}
+ note(f,d,ty,to=f,v=.13,at=0){if(!pret(0))return;const t=maint()+at,b=typeof mode!=='undefined'&&mode==='monde',o=b?BUS.gb:sortie({bus:'ui',rev:.16,vie:d+1});osc(t,f,d,{ty:ty==='sawtooth'||ty==='square'?b?'square':'triangle':ty,f2:to,v:v*(b?1.4:1.8),a:b?.002:.005,out:o});if(!b&&d<.14)corps(t,f*2.9,[[1,.03,1]],v*.5,o)}}
 })();
