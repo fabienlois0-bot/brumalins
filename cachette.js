@@ -24,7 +24,9 @@ function ouvreC(q){const c=CA;if(!c||c.st!=='toc')return;q=q||empreinte();c.st='
  /* le coin le plus sombre, plutôt vers le milieu */
  let m=1e9;if(q)for(let y=5;y<CAH-5;y++)for(let x=3;x<CAW-3;x++){let s=0;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++)s+=q.L[(y+j)*CAW+x+i];s=s/25+46*Math.hypot((x+.5)/CAW-.5,((y+.5)/CAH-.5)*1.2);if(s<m){m=s;c.u=.06+.88*(x+.5)/CAW;c.w=.1+.72*(y+.5)/CAH}}
  c.d=dirDoigt(c.u,c.w);c.cs=teintes(c.u,c.w);const r=SP[c.k].r,v=$('cav');v.style.setProperty('--x',c.u*100+'%');v.style.setProperty('--y',c.w*100+'%');v.className='on';SON.touche(matS(),.8);SON.pack.noir(Math.max(4,r));buzz([14,30,14]);c.y=yeux(r>3?RC[r]:'#fff2b0');sc.add(c.y);S.cac=(S.cac||0)+1;save()}
-function bondit(){const c=CA,o=AP,n=c.n,u=c.u,w=Math.min(.74,c.w+.1),d=dirDoigt(u,w);finCac();if(!o)return;if(o.y){sc.remove(o.y);o.y=null}o.amb=1;o.st='pose';o.s=0;o.h=0;o.vy=0;o.r=o.r1=0;o.x=0;o.reste=1;o.c=0;o.t1=.3;o.t0=.17;o.g.visible=false;o.uv=[u,w];o.cs=c.cs;o.a=o.g.position.clone();if(ANC.pret()&&!PHO){ANC.pose(u,w);ANC.fige=true}H.dir=d.clone();H.A=5.6;H.ds=0;H.mc=0;poseA(1);o.z=cam.position.clone().addScaledVector(d,5.6);n.d=d.clone();n.u=[u,w];H.nid=n;arrive();H.u=1;H.arr=0;H.stop=0}
+function bondit(){const c=CA,n=c.n,u=c.u,w=Math.min(.74,c.w+.1);finCac();ambuscade(n,u,w)}
+/* la rencontre commence là, sans fruit */
+function ambuscade(n,u,w,cc){const o=AP,cs=teintes(u,w),d=dirDoigt(u,w);if(!o)return;o.cc=cc?1:0;if(o.y){sc.remove(o.y);o.y=null}o.amb=1;o.st='pose';o.s=0;o.h=0;o.vy=0;o.r=o.r1=0;o.x=0;o.reste=1;o.c=0;o.t1=.3;o.t0=.17;o.g.visible=false;o.uv=[u,w];o.cs=cs;o.a=o.g.position.clone();if(ANC.pret()&&!PHO){ANC.pose(u,w);ANC.fige=true}H.dir=d.clone();H.A=5.6;H.ds=0;H.mc=0;poseA(1);o.z=cam.position.clone().addScaledVector(d,5.6);n.d=d.clone();n.u=[u,w];H.nid=n;arrive();H.u=1;H.arr=0;H.stop=0}
 function cacF(dt,t){const c=CA;if(!c)return false;if(c.h!==H||H.ph!=='scan'||!ar||!AP||AP.st!=='main'){finCac();return false}c.t+=dt;if(AP.g)AP.g.visible=false;
  const f=cam.getWorldDirection(V(0,0,0)),v=c.a;c.a*=Math.exp(-dt*(v>.5?7:10));
  if(!c.b){c.b=bosse();sc.add(c.b)}const P=cacP();

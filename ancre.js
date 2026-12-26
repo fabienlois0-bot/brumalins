@@ -30,10 +30,10 @@ const ANC=(()=>{
  /* le retard et l’angle réel de la caméra se règlent tout seuls */
  function regle(dx,dy,rx,ry,dt,t){if(t-cal.pt>.2||dt>.1){cal.pt=t;cal.px=dx/dt;cal.py=dy/dt;return}const a=(dx/dt-cal.px)*.999,b=(dy/dt-cal.py)*.999;cal.pt=t;cal.px=dx/dt;cal.py=dy/dt;for(const[r,u,g]of[[rx,a,dx],[ry,b,dy]]){if(Math.abs(r)>6)continue;cal.a+=u*u;cal.b+=u*g;cal.c+=g*g;cal.d+=u*r;cal.e+=g*r}cal.n++;for(const k of'abcde')cal[k]*=.995;
   if(cal.n%20===0&&cal.a>9e3){const D=cal.a*cal.c-cal.b*cal.b,e=D>1?(cal.d*cal.c-cal.e*cal.b)/D:cal.d/cal.a,g=D>1?(cal.a*cal.e-cal.b*cal.d)/D:0;const l=Math.max(0,Math.min(.2,lag-e*.5));lag=l;if(!api.fige&&cal.c>400){fov=Math.max(50,Math.min(76,2*Math.atan(tf()/(1+Math.max(-.05,Math.min(.05,g*.4))))*180/Math.PI))}for(const k of'abcde')cal[k]*=.4}}
- const api={get S(){return S},get lag(){return lag},get fov(){return fov},get bon(){return bon},get P(){return P},get n(){return pts.length},get vu(){return perdu<4},fige:false,note,quand,
+ const api={serie:0,get S(){return S},get lag(){return lag},get fov(){return fov},get bon(){return bon},get P(){return P},get n(){return pts.length},get vu(){return perdu<4},fige:false,note,quand,
   /* pose l’ancre au point (u, w) de l’écran, de 0 à 1 */
-  pose(u,w){if(!Hs)return;P=[u*W,w*Hs];S=1;pts=[];perdu=0;n0=0;bon=0;T0=null;if(A){coins(30,W*.24);modele()}},
-  oublie(){A=B=null;P=null;pts=[];R.length=0;T0=null;api.fige=false},
+  pose(u,w){if(!Hs)return;api.serie++;P=[u*W,w*Hs];S=1;pts=[];perdu=0;n0=0;bon=0;T0=null;if(A){coins(30,W*.24);modele()}},
+  oublie(){api.serie++;A=B=null;P=null;pts=[];R.length=0;T0=null;api.fige=false},
   /* une nouvelle image ; q est l’orientation du téléphone à cet instant */
   image(e,w,h,q,t){if(!w)return;B=saisit(e,w,h);if(!A||!qa){A=B;qa=q.clone();api.t=t;if(!P)P=[W/2,Hs/2];pts=[];coins(30,W*.24);modele();return}
    const dt=Math.max(.008,t-api.t);api.t=t;const o=[0,0],pr=p=>{const d=ray(p[0],p[1],new V3()).applyQuaternion(qa);return proj(d,q,o)?[o[0],o[1]]:null},Pp=pr(P)||P.slice(),ok=[];
