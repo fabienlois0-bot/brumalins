@@ -35,7 +35,7 @@ const cuPris=k=>{if(SP[k].cul){S.cu=S.cu||{};S.cu[k]=Date.now()+72e6}};
 let IMG=null;
 /* l’image filmée se casse en carrés et s’ouvre */
 function sortC(k){pisteC(0);const cat=SP[k].cul,st=novice()?1:nivS(R(),R()),cv=document.createElement('canvas');cv.width=cv.height=256;carreO(.62,cv,256);$('tac').hidden=$('apb').hidden=$('lhi').hidden=true;$('oeil').hidden=true;say('');
- if(!AP)mainF();const o=AP;if(o.y){sc.remove(o.y);o.y.material.dispose();o.y=null}if(!gy&&FILM)$('vid').pause();o.uv=[.5,.65];o.cs=teintes(...o.uv);CR.prep(k,stage(st));const h=H;H.bz=1;H.nid={K:'c',bon:true,k:[k,true,st],cul:1,ma,ob,su,pl};
+ if(!AP)mainF();const o=AP;if(o.y){sc.remove(o.y);o.y.material.dispose();o.y=null}if(!gy&&FILM)$('vid').pause();o.uv=[.5,.65];o.cs=teintes(...o.uv);CR.prep(k,stage(st),0);const h=H;H.bz=1;H.nid={K:'c',bon:true,k:[k,true,st],cul:1,ma,ob,su,pl};
  rencontre([k,true,st]);H.ph='image';H.t=0;H.cul=k;H.u=0;o.st='pose';o.s=0;o.h=1.2;o.vy=0;o.r=o.r1=0;o.x=0;o.reste=1;o.t1=clamp(H.ht*.3,.16,.42);o.g.visible=false;apUI();
  const n=13,P=[],C0=[],HZ=[],I=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const b=P.length/3,c=[(x+.5)/n-.5,(y+.5)/n-.5],z=[R(),R(),R()];for(const[a,d]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(a*.5/n,d*.5/n,0);C0.push(...c);HZ.push(...z)}I.push(b,b+1,b+2,b,b+2,b+3)}
  const ge=new THREE.BufferGeometry(),at=(a,v,q)=>ge.setAttribute(a,new THREE.Float32BufferAttribute(v,q));at('position',P,3);at('c',C0,2);at('h',HZ,3);ge.setIndex(I);const tx=new THREE.CanvasTexture(cv);tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;
