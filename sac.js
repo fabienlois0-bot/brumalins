@@ -67,6 +67,7 @@ function jetteD(G){const P=POV,id=S.mn,i=+id.slice(1);if(!P||P.vo||!H||H.ph!=='p
  if(id==='o3'){S.ob[3]--;save();sacUI();return grelotP()}
  if(!G)return;const no=novice(),e=P.lo=cibleP(),a=G.p||mainV(),g=objetV(id);let y=yaw-clamp(G.an,-1.1,1.1)*.8,l=clamp(porteeD(G.v),1.4,20),h=.06;
  if(e){const c=mcP(e),D=Math.hypot(c.x,c.z),r=SP[e.k].r,dA=angP(Math.atan2(-c.x,-c.z)-y),aide=no?.85:id[0]==='c'?.3:.6;if(Math.abs(dA)<.7)y+=dA*aide;if(Math.abs(l-D)<D*(no?.8:id[0]==='c'?TOLD[r]:.5)){l=D+(l-D)*(no?0:.2);h=c.y}}
+ if(!e){const q=ttVise(y,l);if(q){y=q.y;l=q.l;h=q.h}}
  if(P.pc&&h===.06)h=solD(P.x-Math.sin(y)*l/UC,P.z-Math.cos(y)*l/UC)+.06;let b=V(-Math.sin(y)*l,h,-Math.cos(y)*l);const T=dureeP(l)*1.08;
  if(id[0]==='c')S.gl[i]--;else if(id[0]==='o')S.ob[i]--;else if(i)S.fr[i]--;S.lan=(S.lan||0)+1;save();const m=S.mn;sacUI();if(m[0]!=='c'&&S.gl[0])S.mn='c0',sacUI();
  /* un fruit se pose juste devant lui */
@@ -80,7 +81,7 @@ function repousseD(e,v,p){v.ra=1;v.p=[POV.x+p.x/UC,p.y,POV.z+p.z/UC];const l=Mat
 function volD(dt,t){const P=POV,v=P.vo;if(!v)return;const g=v.g,q=w=>V((w[0]-P.x)*UC,w[1],(w[2]-P.z)*UC);
  if(!v.ra){v.t+=dt;const u=Math.min(1,v.t/v.T),p=balP(q(v.a),q(v.b),v.T,v.t);if(v.ef)p.add(V(Math.cos(v.cy),0,-Math.sin(v.cy)).multiplyScalar(v.ef*Math.sin(u*3.1416)*1.1));const X=P.x+p.x/UC,Z=P.z+p.z/UC;if(v.dod&&v.t>v.dod){v.dod=0;const e=v.e;if(P.L.includes(e)){e.esq=.34;e.eq=(R()<.5?-1:1);e.sa=.001;SON.ui('chut')}}
   g.position.copy(p);if(v.id[0]==='c'){g.scale.setScalar(.12+.1*u);poseC(g,-1.05+(v.ef?.5:0),0,-v.t*26*(v.ef||1));VFX.e('lueur',1,p,.05,GLO[v.i][1],{vie:.28,t:[.13,.02],a:.5})}else{g.scale.setScalar(v.id==='o1'?.24+u*.3:.24+u*.12);g.rotation.x+=dt*8;g.rotation.z+=dt*5}
-  /* il touche tout ce qu’il croise */
+  if(u>.12&&ttTape(v,p))return;/* il touche tout ce qu’il croise */
   if(u>.25)for(const e of P.L){if(!e.g||e.ev||e.st==='cache'&&e.d>3.4)continue;const c=mcP(e),h=(e.hh||1)*(novice()?.75:.5)+.16;if(Math.abs(p.y-c.y)<h+.1&&Math.hypot(p.x-c.x,p.z-c.z)<h){if(v.id[0]==='c'){if(e.ga>0&&!novice())return repousseD(e,v,p);const n=novice()?['',1]:NOTD(anneauD(t));e.rk=n[1]*(v.ef?1.25:1);e.rn=n[0]+(v.ef?n[0]?', effet':'Effet':'');P.vo=null;return saisitP(e,g,v.i)}if(v.id==='o1'){P.vo=null;sc.remove(g);return filetP(e)}break}}
   if((P.pc?pcMur(v,p):murP(Math.floor(X),Math.floor(Z))&&p.y<1.4)&&u>.12){v.ra=1;v.p=[X,p.y,Z];v.v=[(v.a[0]-X)*.5,1.2,(v.a[2]-Z)*.5];SON.touche('bois',.5,{pos:p})}else if(u>=1||p.y<solD(X,Z)+.06){v.ra=1;v.p=[X,Math.max(solD(X,Z)+.06,p.y),Z];const k=.55/v.T;v.v=[(v.b[0]-v.a[0])*k,p.y>.2?1:1.6,(v.b[2]-v.a[2])*k];if(v.e&&v.id[0]==='c'&&v.e.esq>0)note('Esquivé')}return}
  /* au sol : la carte attend d’être ramassée, le reste s’active */
@@ -96,7 +97,7 @@ function poseV(v){const P=POV,[x,,z]=v.p,s0=solD(x,z),p=V((x-P.x)*UC,s0+.08,(z-P
  if(v.i===4){SON.ui('etoile');VFX.onde(p,'#ffd23a',3,{sol:1,vie:.8})}}
 /* une carte manquée n’est pas perdue : on la ramasse en passant */
 function perdP(q,x,z){const P=POV,s0=solD(x,z);P.per=P.per||[];if(P.per.length>7){const o=P.per.shift();P.g.remove(o.m)}let m;if(typeof q==='string'){m=obG(1);m.scale.setScalar(.36);m.position.set(x*UC,s0+.16,z*UC)}else{m=new THREE.Mesh(perdP.g=perdP.g||new THREE.PlaneGeometry(.42,.6),new THREE.MeshBasicMaterial({map:dosC(q),transparent:true,toneMapped:false,side:2}));m.rotation.set(-1.571,0,R()*6);m.position.set(x*UC,s0+.05,z*UC)}P.g.add(m);P.per.push({q,x,z,m,s0,t:0})}
-function obsF(dt,t){const P=POV;pgF3(dt,t);pcPorteF(dt,t);
+function obsF(dt,t){const P=POV;pgF3(dt,t);pcPorteF(dt,t);ttF(dt,t);
  for(const o of P.per?[...P.per]:[]){o.t+=dt;const X=(o.x-P.x)*UC,Z=(o.z-P.z)*UC,d=Math.hypot(X,Z);if(R()<dt*2.4&&d<14)VFX.e('etincelle',1,V(X+(R()-.5)*.3,o.s0+.12+R()*.3,Z+(R()-.5)*.3),.25,['#ffffff',typeof o.q==='string'?'#ffe9b0':GLO[o.q][1]],{d:V(0,1,0),vie:.8,t:[.09,.01]});if(o.t>.4&&d<1.5||P.pc&&o.t>1.6||o.t>90){P.per.splice(P.per.indexOf(o),1);P.g.remove(o.m);if(o.t<=90){typeof o.q==='string'?S.ob[1]++:S.gl[o.q]++;save();SON.ui('piece');buzz(12);VFX.e('etincelle',7,V(X,o.s0+.3,Z),1.6,['#ffffff'],{cone:1,vie:.4,t:[.1,.02]});sacUI()}}}
  for(const o of P.obs?[...P.obs]:[]){o.t-=dt;const p=V((o.x-P.x)*UC,(o.s0||0)+.1,(o.z-P.z)*UC),r=(n,f)=>{for(let i=Math.floor(dt*n+R());i>0;i--)f()};
   if(o.ty===0)r(9,()=>VFX.e('fumee',1,p.clone().add(V((R()-.5)*.1,.4,(R()-.5)*.1)),.35,['#f4c8e4','#e8d8ff'],{d:V((R()-.5)*.4,1,(R()-.5)*.4),vie:2.2,t:[.12,.7],a:.32,add:.4,ch:0}));

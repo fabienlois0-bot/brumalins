@@ -10,7 +10,7 @@ let pl='salon',ma='bois',ob='',su='',vrai=false;
 const jour=()=>{const d=new Date();return d.getFullYear()*400+d.getMonth()*31+d.getDate()},AVL=OB.filter(o=>SP[slug(o[3])].r<4&&ENDR[o[0]]),avisO=()=>AVL[Math.floor(CR.hs(jour()%9973,3,5)*AVL.length)],avisK=()=>slug(avisO()[3]),obO=()=>OB.find(o=>o[0]===ob);
 const night=()=>{const h=new Date().getHours();return h>=20||h<7};
 /* la rareté est tirée d’abord, sans tricher ; ensuite seulement, l’espèce, parmi celles que ce sujet attire */
-function spawns(){const A=[[],[],[],[],[],[],[]],B=[[],[],[],[],[],[],[]],av=avisK(),mat=!su||SUJ[su][4]==='m';for(const k in SP){const s=SP[k];if(s.des||s.nuit&&!night()||s.noel&&!NOEL()||k==='nocthuline'&&S.rk<15||s.ob&&!heureOK(s.ob[0]))continue;const c=s.ob&&s.ob[0]===ob,a=c||su&&s.su.includes(su);let w=(vu(k)?1:1.25)*(k===av?2:1)*(s.noel?2:1);if(a)A[s.r].push([k,w*(c?1.5:1),true]);else if(s.ma&&s.pl){const m=s.ma.indexOf(ma),p=s.pl.indexOf(pl);if(m>=0)B[s.r].push([k,w*(m?.7:1)*(p<0?.5:p?.9:1.3)*(s.su.length&&!s.su.some(x=>SUJ[x][4]==='m')?0:1),p>=0])}}
+function spawns(){const A=[[],[],[],[],[],[],[]],B=[[],[],[],[],[],[],[]],av=avisK(),mat=!su||SUJ[su][4]==='m';for(const k in SP){const s=SP[k];if(s.des||s.nuit&&!night()||s.noel&&!NOEL()||k==='nocthuline'&&S.rk<15||s.ob&&!heureOK(s.ob[0]))continue;const c=s.ob&&s.ob[0]===ob,a=c||su&&s.su.includes(su);let w=(vu(k)?1:1.25)*(k===av?2:1)*(s.noel?2:1)*ttRare(s);if(a)A[s.r].push([k,w*(c?1.5:1),true]);else if(s.ma&&s.pl){const m=s.ma.indexOf(ma),p=s.pl.indexOf(pl);if(m>=0)B[s.r].push([k,w*(m?.7:1)*(p<0?.5:p?.9:1.3)*(s.su.length&&!s.su.some(x=>SUJ[x][4]==='m')?0:1),p>=0])}}
  const P=[],bon=A[1].length+A[2].length;for(let r=1;r<7;r++){const b=B[r].filter(x=>x[1]>0),ta=A[r].reduce((q,x)=>q+x[1],0),tb=b.reduce((q,x)=>q+x[1],0);P[r]=ta&&!(mat&&tb)?A[r]:ta?[...A[r],...b.map(x=>[x[0],x[1]/tb*ta*.3,x[2]])]:mat||!bon&&r<4?b:[]}
  const o=[];let q=0;const pr=r=>{let u=r;while(u>0&&!P[u].length)u--;if(!u)u=P.findIndex((x,i)=>i&&x.length);return u};if(!P.some(x=>x&&x.length))return[];const C=[0,0,0,0,0,0,0];for(let r=1;r<7;r++)C[pr(r)]+=CH[r];
  for(let r=1;r<7;r++){const t=P[r].reduce((a,x)=>a+x[1],0);if(C[r])P[r].forEach(x=>o.push([x[0],x[1]/t*C[r],x[2]]))}return o.sort((a,b)=>b[1]-a[1])}
@@ -38,11 +38,11 @@ function xpA(n){return 30+25*n+6*n*n}function xpB(n){return Math.round(60*Math.p
 var S=null,ref=null,tm,DB=null,ME=null,USR=null;
 try{const o=JSON.parse(localStorage.getItem('brumalins'));if(o&&(o.own||o.v===2))S=monte(o)}catch(e){}if(!S)S=monte({p:-1});
 for(const m of S.mon){m.l=Math.min(LM,m.l)}
-const isNew=()=>S.p<=1;
+const isNew=()=>S.p<=1||!!S.ze;
 function save(){S.p++;try{localStorage.setItem('brumalins',JSON.stringify(S))}catch(e){}if(ref){clearTimeout(tm);tm=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),1200)}}
 const trouve=id=>S.mon.find(m=>m.id===id),vu=k=>!!S.seen[k]||!!(SP[k]&&SP[k].des),equipe=()=>S.team.map(trouve).filter(Boolean),moy=()=>{const t=equipe();return t.length?t.reduce((a,m)=>a+m.l,0)/t.length:3};
 const dans=s=>S.mon.filter(m=>m.en===s);
-function ajoute(m){S.mon.push(m);if(!SP[m.k].des)S.seen[m.k]=1;if(S.team.length<3)S.team.push(m.id);const q=S.enc.find(q=>SP[m.k].el.includes(q.e)&&tient(q,m));if(q){recolte(q);m.en=q.s;return'Il rejoint l’enclos '+EL[q.e].n+'.'}const lk=SP[m.k].el.filter(e=>TYN[e]>niv());return lk.length===SP[m.k].el.length?'Il attend en réserve : l’enclos '+EL[lk[0]].n+' s’ouvre au niveau '+TYN[lk[0]]+'.':'Achète-lui un enclos '+SP[m.k].el.map(e=>EL[e].n).join(' ou ')+' dans la boutique.'}
+function ajoute(m){S.mon.push(m);if(!SP[m.k].des)S.seen[m.k]=1;if(S.team.length<3)S.team.push(m.id);const q=S.enc.find(q=>SP[m.k].el.includes(q.e)&&tient(q,m));if(q){recolte(q);m.en=q.s;return'Il rejoint l’enclos '+EL[q.e].n+'.'}const lk=SP[m.k].el.filter(e=>!tyOk(e)).sort((a,b)=>TYN[a]-TYN[b]);return lk.length===SP[m.k].el.length?'Il attend en réserve. Réveille le totem '+EL[lk[0]].n+(TYN[lk[0]]>niv()?' au niveau '+TYN[lk[0]]:'')+'.':'Achète-lui un enclos '+SP[m.k].el.map(e=>EL[e].n).join(' ou ')+' dans la boutique.'}
 function retire(m){const q=S.enc.find(q=>q.s===m.en);if(q)recolte(q);S.mon=S.mon.filter(x=>x!==m);S.team=S.team.filter(i=>i!==m.id);if(!S.team.length&&S.mon[0])S.team=[S.mon[0].id]}
 function gain(o,x){const a=stage(o.l),l=o.l;o.x+=x;while(o.l<LM&&o.x>=need(o.l)){o.x-=need(o.l);o.l++}let ev=0;if(o.l>=LM){if(l<LM)o.x=0;while(o.x>=needZ(o)){o.x-=needZ(o);o.z=(o.z||0)+1;ev++}}return{up:o.l>l||ev>0,evo:stage(o.l)>a,ev}}
 /* niveau du joueur : chaque palier ouvre des enclos, des vergers, une île */
