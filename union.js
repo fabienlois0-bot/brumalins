@@ -6,11 +6,7 @@ const NU=4,DURU=[0,60,600,3600,14400,43200,86400],duree=s=>{s=Math.max(0,Math.ce
  hate=s=>s<=0?0:Math.max(1,Math.ceil(Math.pow(s/60,.8)*3*(.75+niv()*.25))),
  enUnion=m=>!!(S.nid&&S.nid.p&&S.nid.p.includes(m.id)),placesO=()=>S.cv||3,PLO=[0,0,0,2000,25000,250000];
 /* ---------- un œuf dessiné, aux couleurs de ses deux types ---------- */
-const OEI={};function oeufI(a,b,r=1){const id=a+'.'+b+'.'+r;if(OEI[id])return OEI[id];const c=document.createElement('canvas');c.width=200;c.height=240;const x=c.getContext('2d'),A=EL[a].c,B=EL[b??a].c,f=(k,c)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString(),P=new Path2D('M100 12C54 12 20 88 20 140a80 86 0 0 0 160 0C180 88 146 12 100 12Z');x.lineJoin='round';
- x.save();x.clip(P);const g=x.createRadialGradient(76,84,10,100,130,120);g.addColorStop(0,'#ffffff');g.addColorStop(.3,A);g.addColorStop(1,f(.62,A));x.fillStyle=g;x.fillRect(0,0,200,240);x.fillStyle=B;x.strokeStyle=f(.55,B);x.lineWidth=4;
- const h=(i,j)=>CR.hs(i,j,a*7+(b??0)*3+r);if((a+(b??0))%3===0)for(let j=0;j<4;j++){x.beginPath();for(let i=0;i<=10;i++)x.lineTo(i*20,62+j*46+(i%2?-13:13));x.lineWidth=15;x.strokeStyle=B;x.stroke()}else if((a+(b??0))%3===1)for(let i=0;i<13;i++){const X=18+(i%4)*52+h(i,1)*18,Y=46+(i>>2)*50+h(i,2)*20;x.beginPath();x.ellipse(X,Y,13+h(i,3)*11,15+h(i,4)*12,h(i,5)*3,0,7);x.fill();x.stroke()}else{x.lineWidth=11;x.strokeStyle=B;for(let i=0;i<6;i++){x.beginPath();x.arc(100,240+i*4,54+i*32,3.3,6.1);x.stroke()}}
- const g2=x.createLinearGradient(0,150,0,230);g2.addColorStop(0,'#0000');g2.addColorStop(1,'#1a0a2a66');x.fillStyle=g2;x.fillRect(0,0,200,240);x.fillStyle='#ffffffb0';x.beginPath();x.ellipse(66,78,15,30,.42,0,7);x.fill();x.restore();x.lineWidth=9;x.strokeStyle='#0b1a33';x.stroke(P);if(r>2){x.lineWidth=5;x.strokeStyle=RC[r];x.stroke(P)}
- return OEI[id]=c.toDataURL()}
+const OEI={};function oeufI(a,b,r=1){const id=a+'.'+b+'.'+r;if(OEI[id])return OEI[id];return OEI[id]=jyOeuf(a,b,r)}
 const oeufH=e=>'<img alt="Œuf" class="oe" src="'+oeufI(e.c[0],e.c[1],SP[e.k].r)+'">';
 /* ---------- la scène ---------- */
 function uniFin(){if(!UN)return;const u=UN;UN=null;clearInterval(uT);$('unir').hidden=true;for(const q of u.l)if(q&&q.g)free(q.g);if(u.oe)sc.remove(u.oe);sc.remove(u.g);u.g.traverse(o=>{if(o.isMesh&&!Object.values(GE).includes(o.geometry))o.geometry.dispose();if(o.material&&!o.isSprite)o.material.dispose()});anims.length=0;if(u.bg)u.bg.dispose();sc.background=null;sc.environment=null}

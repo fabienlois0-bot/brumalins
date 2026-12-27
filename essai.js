@@ -1,8 +1,4 @@
 /* ================ test du téléphone : mesure le jeu sur l’appareil réel du joueur ================ */
-const JOURNAL=(()=>{try{return JSON.parse(localStorage.getItem('brumalins-journal'))||[]}catch(e){return[]}})();
-{const note=t=>{if(JOURNAL.length>=12)JOURNAL.shift();JOURNAL.push(new Date().toISOString().slice(5,16)+' '+mode+' '+String(t).slice(0,220));try{localStorage.setItem('brumalins-journal',JSON.stringify(JOURNAL))}catch(e){}};
- addEventListener('error',e=>note((e.message||'fichier')+' @'+String(e.filename||e.target&&e.target.src||'').split('/').pop()+':'+(e.lineno||0)),true);addEventListener('unhandledrejection',e=>note('promesse '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
- $('cv').addEventListener('webglcontextlost',()=>note('écran 3D perdu'))}
 let ESS=null;
 async function essai(){if(ESS)return;const o={v:1,date:new Date().toISOString()},att=ms=>new Promise(r=>setTimeout(r,ms)),b=$('ess');ESS=o;b.hidden=false;const dit2=(t,n)=>{b.innerHTML='<b></b><span class="jg"><i style="width:'+n*10+'%"></i></span>';b.firstChild.textContent=t};
  /* images par seconde, plus long gel et part d’images lentes */
