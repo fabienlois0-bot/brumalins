@@ -48,7 +48,7 @@ const mainV=(x=0)=>V(.13+x,-.33,-.9).applyQuaternion(cam.quaternion).add(cam.pos
 const anneauD=t=>.6+.4*Math.cos(t*3.5),NOTD=q=>q<.38?['Parfait',1.9]:q<.62?['Super',1.45]:q<.8?['Bien',1.15]:['',1];
 function cercleD(e,t){const L=$('pvL');L.hidden=!e;if(!e)return;const p=mcP(e),w=p.clone().project(cam),q=S.mn[0]==='c'?chanceD(e,+S.mn.slice(1)):.99,s=clamp((e.hh||1)*HTE/(2*Math.tan(cam.fov*Math.PI/360)*p.distanceTo(cam.position))*1.25,54,300)/100,g=e.ga>0;L.style.transform='translate('+((w.x+1)/2*LGE).toFixed(1)+'px,'+((1-w.y)/2*HTE).toFixed(1)+'px) scale('+(s*(g?1.12:1)).toFixed(3)+')';L.style.setProperty('--c',g?'#ff2d46':q>.5?'#74f58a':q>.25?'#ffe066':q>.12?'#ffab4a':'#ff6a5a');L.style.setProperty('--a',(occD(e)?0:e.al||0).toFixed(3));L.style.setProperty('--q',g?1:(POV.vo&&POV.vo.q0||anneauD(t)).toFixed(3));L.classList.toggle('ga',g)}
 /* on tient l’objet : il suit le doigt, la vue se cale sur le monstre */
-function mireF(dt,t){const P=POV,v=P.vi;if(P.vo){cercleD(P.vo.id[0]==='c'&&!P.vo.ra&&P.L.includes(P.vo.e)?P.vo.e:null,t);if(P.mg0){sc.remove(P.mg0);P.mg0=null;P.mi0=''}$('pov').classList.toggle('vis',!P.vo.ra);return}
+function mireF(dt,t){const P=POV,v=P.vi;if(P.suis&&(!v||P.vo)){suisC(P.suis.g,P.suis.k,null,P.suis,dt);P.suis=null}if(P.vo){cercleD(P.vo.id[0]==='c'&&!P.vo.ra&&P.L.includes(P.vo.e)?P.vo.e:null,t);if(P.mg0){sc.remove(P.mg0);P.mg0=null;P.mi0=''}$('pov').classList.toggle('vis',!P.vo.ra);return}
  P.lo=cibleP();const e=P.lo;if(!v){$('pov').classList.remove('vis');$('pvL').hidden=true;if(P.mg0){sc.remove(P.mg0);P.mg0=null;P.mi0=''}return}
  v.t+=dt;if(!v.ok){if(v.t<.07&&!v.b)return;v.ok=1;$('pov').classList.add('vis');SON.ui('prend');TACT.coup(.2)}
  if(e){const c=mcP(e),X=c.x,Z=c.z,k=Math.min(1,dt*5);yaw+=angP(Math.atan2(-X,-Z)-yaw)*k;pit+=(clamp(Math.atan2(c.y-cam.position.y,Math.hypot(X,Z)),-.8,.6)-pit)*k}
@@ -56,6 +56,7 @@ function mireF(dt,t){const P=POV,v=P.vi;if(P.vo){cercleD(P.vo.id[0]==='c'&&!P.vo
  if(P.mi0!==S.mn){if(P.mg0)sc.remove(P.mg0);P.mi0=S.mn;P.mg0=objetV(S.mn);sc.add(P.mg0);v.s=0}v.s=Math.min(1,(v.s||0)+dt*7);
  const g=P.mg0,d=V(v.x/LGE*2-1,1-(v.y-26)/HTE*2,.5).unproject(cam).sub(cam.position).normalize(),m=cam.position.clone().addScaledVector(d,.92/Math.max(.4,d.dot(cam.getWorldDirection(V(0,0,0)))));if(!v.p)v.p=m.clone().addScaledVector(camU(),-.25);v.p.lerp(m,Math.min(1,dt*22));g.position.copy(v.p);
  v.ro=(v.ro||0)+((v.ef||0)*16-(v.ro||0))*Math.min(1,dt*6);v.an=(v.an||0)+v.ro*dt;if(S.mn[0]==='c'){g.scale.setScalar(.075+.045*v.s);poseC(g,-.35,.2+Math.sin(t*1.9)*.08,-.1+v.an)}else{g.scale.setScalar(.105);g.quaternion.copy(cam.quaternion);g.rotateY(t*.9)}
+ if(P.suis&&P.suis!==e)suisC(P.suis.g,P.suis.k,null,P.suis,dt);P.suis=e;if(e&&e.g&&S.mn[0]==='c'&&(e.sait||novice()))suisC(e.g,e.k,g.position,e,dt);
  cercleD(e,t)}
 /* la hauteur du sol : zéro dans le monde, le vrai relief dans ta pièce */
 const solD=(x,z,y)=>POV&&POV.mi?miHaut(x*UC,z*UC,y??POV.y+1.2):POV&&POV.pc?pcSol(x*UC,z*UC):0,P_oeil=()=>POV&&POV.pc?1.6-pcSol(0,0):1.55;

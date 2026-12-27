@@ -14,7 +14,12 @@ function envoie(v,ex,ey,pe){if(!H||H.st!=='pret'||!S.gl[H.q]||0)return;if(v<.8){
 const avanceC=()=>{const B=new THREE.Box3().setFromObject(mon),C=centre(),d=cam.position.clone().sub(C),L=d.length()||1,s=B.getSize(V(0,0,0)).multiplyScalar(.5);d.divideScalar(L);return clamp((Math.abs(d.x)*s.x+Math.abs(d.y)*s.y+Math.abs(d.z)*s.z+.22)/L,.14,.5)};
 const volP=t=>{const v=H.v0,s=v.L*v.f*t/TV0,y=.5*GR0*t*(TV0*v.f-t),x=v.e*1.15*Math.sin(Math.PI*Math.min(1,s/v.L));return v.a.clone().addScaledVector(v.u,s).addScaledVector(v.U,y).addScaledVector(v.W,x)};
 function rate(m,k=1){const v=H.v0;H.st='rate';H.s=0;H.sol=Math.min(H.sk+.12,H.gb.position.y-.1);H.v=v.u.clone().multiplyScalar(v.L*v.f/TV0*k).addScaledVector(v.U,.5*GR0*TV0*v.f-GR0*v.t);say('');folieRate(m)}
-function attrape(dt,t){H.s+=dt*(H.lib&&/chute|tient/.test(H.st)&&vu(H.kk)&&SP[H.kk].r<3?1.8:1);const C=centre(),p=H.gb&&H.gb.position,st=H.st,no=novice();$('pcs').style.opacity=/pris|chute|tient/.test(st)?0:'';
+/* ---------- il suit ta carte : la tête et les yeux la cherchent, puis il réagit selon son caractère ---------- */
+const REASC={bagarreur:'rugit',vedette:'flexe',joueur:'dansette',dormeur:'baille',timide:'tremble',curieux:'ecoute',gourmand:'lèche'};
+function suisC(g,k,p,o,dt){const u=g&&g.userData;if(!u)return;if(!p){if(o.sc){o.sc=0;u.rc=[0,0];u.rt=.6}return}
+ const q=g.worldToLocal(p.clone()),l=g.worldToLocal(cam.position.clone()),a0=Math.atan2(l.x,l.z);if(Math.abs(a0)>1.3)return suisC(g,k,null,o,dt);u.rc=[clamp(a0+(Math.atan2(q.x,q.z)-a0)*14,-1,1),clamp(-Math.atan2(q.y-1,Math.hypot(q.x,q.z))*.6,-.3,.3)];u.rt=1;
+ const a=o.sc||0;o.sc=a+dt;if(a<.6&&o.sc>=.6&&!u.ge)CR.geste(g,REASC[(PERSO[persoK(k)]||{}).base]||'ecoute',1.25)}
+function attrape(dt,t){if(mon)suisC(mon,H.kk,H.st==='pret'&&dg&&dg.b&&H.gb?H.gb.position:null,H,dt);H.s+=dt*(H.lib&&/chute|tient/.test(H.st)&&vu(H.kk)&&SP[H.kk].r<3?1.8:1);const C=centre(),p=H.gb&&H.gb.position,st=H.st,no=novice();$('pcs').style.opacity=/pris|chute|tient/.test(st)?0:'';
  /* la créature bouge, saute ou crie : à toi de choisir le moment */
  if(st==='pret'||st==='vol'){H.mv-=dt*(H.tur?2.4:1);if(H.plo)plongeF(dt,t);else if(H.mv<0&&st==='pret'){const x=R();if(!no&&!H.ap&&x<plongeP())plonge();else if(x<.4)H.y1=(H.dy>.02?-1:H.dy<-.02?1:R()<.5?-1:1)*(.07+R()*.09)*H.pt;else if(x<.75){H.sa=.001;if(R()<.5)SON.voix(H.kk,'content',{pos:C,v:.55})}else{H.cr=.75+SP[H.kk].r*.07;SON.voix(H.kk,'colere',{pos:C,p:1})}H.mv=(H.ap?3.2:2-SP[H.kk].r*.13)+R()*2.2}H.dy+=(H.y1-H.dy)*Math.min(1,dt*(H.tur?7:H.cdf?9:3));if(H.sa){H.sa+=dt*1.5;H.h=Math.sin(Math.min(1,H.sa)*3.14)*.85*H.pt;if(H.sa>=1){H.sa=0;H.h=0;if(!mon.userData.fl)SON.touche(matS(),.5,{pos:mon.position})}}}
  H.cr=Math.max(0,(H.cr||0)-dt);mon.userData.att+=((H.cr>0?1:0)-(mon.userData.att||0))*Math.min(1,dt*10);
@@ -81,12 +86,15 @@ function chuteF(dt,t,p){const T=.85,u=Math.min(1,H.s/T),r=SP[H.kk].r,n=7.5625,d=
  const m=[1/d,2/d,2.5/d];while(H.rb<3&&u>=m[H.rb]){SON.carte.rebond(H.rb,matS());buzz(30-H.rb*9);H.choc=.16/(H.rb+1);burst(g.clone().addScaledVector(camU(),-1.09*H.c1),'#e8dcc8',9-H.rb*3,1.8,.15);H.rb++}
  if(u>=1){H.st='tient';H.s=0;pepins(0)}}
 /* 3. une fois… deux fois… trois fois. Il peut ressortir à chaque fois. Chaque scène a son geste et ses effets */
-function tientF(dt,t,p){const r=SP[H.kk].r,S0=H.sce,T=S0.T,D=S0.D,s=H.s-.5,i=Math.floor(s/T),u=(s/T-i)*T,q={a:0,o:0,l:0,rx:0,ry:0,sx:1,sy:1};let z=1;FX.kt=Math.min(3,H.nt)/3;if(S0.repos)S0.repos(q,H.s,t);
+function tientF(dt,t,p){const r=SP[H.kk].r,S0=H.sce,T=S0.T,D=S0.D,s=H.s-.5,i=Math.floor(s/T),u=(s/T-i)*T,q={a:0,o:0,l:0,rx:0,ry:0,sx:1,sy:1};let z=1;FX.kt=Math.min(3,H.nt)/3;
+ /* une image sautée ne doit jamais faire rater la sortie : s’il devait sortir, il sort */
+ const sortir=()=>{H.sort1=0;debout(p,0);pepins(Math.max(0,H.nt-1),1);return libere(p)};if(H.sort1&&i>=H.nt||s>3*T&&H.ok3<3)return sortir();
+ if(S0.repos)S0.repos(q,H.s,t);
  if(s>0&&i<3){if(H.nt<=i){H.nt=i+1;FX.s++;H.bc=0;H.cpn=0;H.sg=R()<.5?-1:1;secoue(i,r);folieDans(i);if(i>=H.ok3)H.sort1=1}
   const w=u/D;if(w<1)S0.pose(q,w,i,H.sg);while(H.cpn<S0.cp.length&&w>=S0.cp[H.cpn]){const j=H.cpn++;FX.b=1;H.choc=Math.max(H.choc,.05+.035*r*(1+i*.4));buzz(14+r*5+i*8);if(j&&S0.so)SON.touche(S0.so,.7+i*.15,{pos:p});if(j&&S0.el!=null)SON.pouvoir(S0.el,'coup',S0.id,.35+i*.2,{at:0});S0.coup(i,p,j,H.sg)}
   if(S0.file)S0.file(dt,i,w,p);
   if(w>=1){/* le silence, le cœur qui bat */if(H.bc<2&&u>D+.08+H.bc*.17){H.bc++;SON.carte.coeur(i,H.bc-1);buzz(9);FX.b=Math.max(FX.b,.3)}z=1+.035*Math.max(0,Math.sin((u-D)*18));
-   if(H.sort1){const g=clamp((u-D)/.36,0,1);z=1+g*g*.35;q.a+=(R()-.5)*.14*g;FX.b=Math.max(FX.b,g);if(R()<dt*60)VFX.e('trait',1,p,3.4,['#ffffff',S0.c[0]],{cone:1,vie:.25,t:[.05,.02],st:.3});if(g>=1){H.sort1=0;debout(p,0);pepins(i,1);return libere(p)}}else if(u>D+.1&&H.pp!==i+1){H.pp=i+1;pepins(i+1);SON.carte.cran(i)}}}
+   if(H.sort1){const g=clamp((u-D)/Math.min(.34,(T-D)*.8),0,1);z=1+g*g*.35;q.a+=(R()-.5)*.14*g;FX.b=Math.max(FX.b,g);if(R()<dt*60)VFX.e('trait',1,p,3.4,['#ffffff',S0.c[0]],{cone:1,vie:.25,t:[.05,.02],st:.3});if(g>=1)return sortir()}else if(u>D+.1&&H.pp!==i+1){H.pp=i+1;pepins(i+1);SON.carte.cran(i)}}}
  debout(p,q.a,q.o,z,q.l,q);if(s>3*T-.1&&H.ok3>2)clos(p)}
 /* le bruit et la force de chaque secousse, selon la rareté */
 function secoue(i,r){const n=i+1;SON.carte.secoue(i,r);H.choc=.03*r*n/2;}

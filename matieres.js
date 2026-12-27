@@ -148,4 +148,4 @@ uniform vec4 uF3;uniform vec3 uF4;float dE=0.;float bd(float d,float w){float a=
  CR.temoin=(f,w,n)=>{const g=tm(f,w,n);if(n)for(const m of g.userData.mats)peindre(m,'',{neo:1,peau:'cuirf'});return g}}
 
 /* les sculptures gardées sur l’appareil portent la marque de l’atelier : une ancienne forme est resculptée, jamais montrée */
-{const MARQUE='formes5',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}
+{const MARQUE='formes6',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}
