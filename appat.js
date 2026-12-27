@@ -89,7 +89,7 @@ function nidE(o){const z=[ma,ob,su,pl,vrai];ma=o.ma;ob=o.ob;su=o.su;pl=EXP.pl;vr
 async function veille(){if(CA||CC||!ar||H.bz||H.t<H.nx||!vueC().w||!AP||PGV||AP.st==='vol'||AP.st==='pose'&&(H.nid||AP.pg))return;const h=H,ok=()=>H===h&&H.ph==='scan'&&ar&&mode==='hunt',g=cadre(8,.8);
  if(H.sg&&oui(g,H.sg)>34){H.vt={};if(window.OUBLIE)OUBLIE()}H.sg=g;H.bz=1;const d=performance.now();let s=0;try{s=await lire()}catch(e){}if(!ok())return;H.bz=0;H.nx=H.t+Math.max(.22,(performance.now()-d)/500);if(s===null){H.nx=H.t+.5;return}
  const z=[ma,ob,pl,su,vrai],K=surF?'feuille':su||ma+ob;H.vt[K]=(H.vt[K]||0)+(s?1.5:.8);if(H.vt[K]<2.4)return;
- if(smp&&!s&&!window.VOIR&&(H.nc||0)<14&&H.t-(H.cl??-99)>4){H.bz=1;await confirme();H.bz=0;if(!ok())return}else[ma,ob,pl,su,vrai]=z;H.vt={};H.lu=1;H.nx=H.t+1;
+ /* aucune photo ne quitte le téléphone pendant la chasse */if(false&&smp&&!s&&!window.VOIR&&(H.nc||0)<14&&H.t-(H.cl??-99)>4){H.bz=1;await confirme();H.bz=0;if(!ok())return}else[ma,ob,pl,su,vrai]=z;H.vt={};H.lu=1;H.nx=H.t+1;
  if(surF){if(AP.st==='main'&&magie()){H.nid=null;return papier()}H.nid={K,bon:false};return}
  const n=H.nid,f=V(0,0,0);cam.getWorldDirection(f);if(n&&n.K===K&&(!n.bon||!gy||n.d.angleTo(f)<.75))return;if(doigtA()&&n&&n.bon&&H.t-n.t<6)return;
  const bon=cible?plait(cible.k):S.mon.length<2&&spawns().length>0||occupe()&&spawns().length>0;nid(K,bon);if(bon&&AP.st==='main'&&!AP.pg){const vc=cachoir();if(vc&&!(ccPret()&&/^(canape|lit)$/.test(ob||su)))return cacDebut(H.nid,vc);if(vc||(S.cc||0)<3||CR.hs(hK(K+tranche()),7,3)<.72)ccEssai(H.nid);AP.jo=1;{const d=nidD();if(d)SON.touche(matS(),.35,{pos:cam.position.clone().addScaledVector(d,4),sourd:1400})}if(!S.apn)say(AIDE[0])}else if(!bon&&cible)say(matN()+' : il aime '+aime(cible.k))}

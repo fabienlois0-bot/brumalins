@@ -9,7 +9,7 @@ function zero(vieille){const l=zeroL(),p=S.p+1;let n;try{if(vieille){n=monte(l.s
 for(const q of S.enc)if(!(q.ts>0))q.ts=Date.now();for(const k of['sh','xp','fo'])if(k in S&&!Number.isFinite(S[k]))S[k]=0;
 missionInit();home();requestAnimationFrame(frame);
 if(isNew())S.nv=NOUV[0];
-if(isNew())pop(1,'','Ton île !','',[['C’est parti',()=>{delete S.ze;save();maj();aller(COUV[0],COUV[1],.46,2.6)}]]);else{if(S.nv!==NOUV[0]){S.nv=NOUV[0];save();nouveautes()}if(cadPret())aller(HUB[0],HUB[1],.6,2.6);else{zoom=.085;aller(...vueEns(),2.4)}if(window.claude&&!S.es)setTimeout(()=>{if(mode==='home'&&$('pop').hidden)proposeE()},3500)}
+if(isNew())pop(1,'','Ton île !','',[['C’est parti',()=>{delete S.ze;save();maj();aller(COUV[0],COUV[1],.46,2.6)}]]);else{if(S.nv!==NOUV[0]){S.nv=NOUV[0];save();nouveautes()}if(cadPret())aller(HUB[0],HUB[1],.6,2.6);else{zoom=.085;aller(...vueEns(),2.4)}}
 
 if(!isNew())setTimeout(assaut,9000);setInterval(assaut,9e4);
 /* l’autorisation de la caméra peut recharger la page : on reprend la chasse */

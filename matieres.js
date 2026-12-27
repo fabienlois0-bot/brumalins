@@ -25,3 +25,69 @@ function partR(s,r){const[h,d]=REEL[s]||[35,90],t=tailleR(s,r),a=t/(1.2*d),m=SUJ
 const heureOK=o=>{const h=new Date().getHours(),n=h>=20||h<7;return o==='lune'||o==='etoile'||o==='nuit'||o==='reverbere'?n:o==='soleil'||o==='arc'?!n:o==='aube'?h>5&&h<10||h>16&&h<22:true};
 /* un sujet au hasard pour un lieu et une matière (carte et décors) */
 const sujetDe=(l,m,x)=>{const a=Object.keys(SUJ).filter(s=>SUJ[s][2]===l&&SUJ[s][1]===m&&LOGIS[s].length),b=a.length?a:Object.keys(SUJ).filter(s=>SUJ[s][1]===m&&SUJ[s][4]==='m');return b[Math.floor(x*b.length)%b.length]||''};
+
+/* ================ le regard taillé : un œil qui a du fond ================
+   l’iris est creusé sous la cornée, la pupille suit le regard sous la paupière, l’œil se pose tout seul sur la peau */
+{const T=THREE,cl=(v,a,b)=>v<a?a:v>b?b:v,lin=c=>new T.Color(c).convertSRGBToLinear(),haut=u=>Math.pow(1-Math.abs(u)**1.7,.8),pli=u=>.2*u*Math.abs(u)+.05,
+ fond=(u,y)=>Math.sqrt(Math.max(0,1.35-u*u*.8-y*y))-1.02,
+ /* la surface de l’œil : une amande bombée */
+ oeilG=(()=>{const M=16,N=6,p=[],uv=[],id=[];for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){const u=i/M*2-1,v=j/N*2-1,w=haut(u),y=(v>0?v*.44:v*.6)*w+pli(u);p.push(u,y,fond(u,y));uv.push((u+1)/2,(v+1)/2)}for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j;id.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals();return g})(),
+ /* autour : le cerne noir, la paupière fermée qui attend derrière, l’ourlet du haut et celui du bas */
+ cadreG=(()=>{const M=16,p=[],c=[],id=[],nappe=(N,kx,kh,kb,dz,col)=>{const b=p.length/3;for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){const u=i/M*2-1,v=j/N*2-1,w=haut(u),y=(v>0?v*.44*kh:v*.6*kb)*w+pli(u);p.push(u*kx,y,fond(u,y)+dz);const s=col(v,u);c.push(s,s,s)}for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=b+i*(N+1)+j;id.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}};
+  nappe(2,1.17,1.3,1.22,-.045,()=>0);nappe(4,1,1,1,-.02,v=>v<-.5?.3:.55+.35*v);
+  const ourlet=(h,r,S,cc)=>{const b=p.length/3;for(let i=0;i<=M;i++){const u=i/M*2-1,w=haut(u),y0=(h>0?.44:-.6)*w*1.03+pli(u),R=r*(.25+.75*Math.pow(Math.max(0,1-u*u),.6))*(h>0?1+.25*u:1);for(let j=0;j<=S;j++){const a=j/S*3.1416,ny=-Math.cos(a)*h,nz=Math.sin(a),y=y0+(ny+h*.55)*R;p.push(u*1.05,y,fond(u,y0)+nz*R*.95-.015);const s=cc(j/S);c.push(s,s,s)}}for(let i=0;i<M;i++)for(let j=0;j<S;j++){const a=b+i*(S+1)+j;id.push(a,a+S+1,a+1,a+1,a+S+1,a+S+2)}};
+  ourlet(1,.135,5,t=>t<.25?.12:.42+.95*Math.sin(Math.min(1,t*1.15)*2.2)*.8);ourlet(-1,.07,3,t=>t<.2?.2:.75);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(id);return g})(),
+ TY={v:0,p:1,f:2,b:3},
+ regM=(e,g,sph)=>{const m=new T.MeshBasicMaterial({color:'#ffffff',side:sph?T.FrontSide:T.DoubleSide,toneMapped:false}),a={},b={};new T.Color(e.c1).getHSL(a);new T.Color(e.c2||e.c1).getHSL(b);
+  const t=TY[e.st]??0,vif=lin('#'+new T.Color().setHSL(a.h,a.s<.12?a.s:Math.max(.75,a.s),cl(a.l,.42,.66)).getHexString()),clair=lin('#'+new T.Color().setHSL((a.h+.035)%1,a.s<.12?a.s:.95,cl(a.l+.26,.7,.86)).getHexString()),nuit=lin('#'+new T.Color().setHSL((a.h+.97)%1,Math.min(.8,a.s),.085).getHexString());
+  const U={yG:{value:new T.Vector2()},yA:{value:vif},yB:{value:clair},yN:{value:nuit},yT:{value:new T.Vector4(t,g,sph?1:0,sph?.66:.5)}};m.userData.Y=U;m.extensions={derivatives:true};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 yO,yU;varying vec3 yV;uniform vec4 yT;').replace('#include <project_vertex>','#include <project_vertex>\nyO=yT.z>.5?position.xy:position.xy*vec2(1.06,.8);yU=yT.z>.5?position.xy*.5+.5:uv;yV=vec3(dot(-mvPosition.xyz,normalize(modelViewMatrix[0].xyz)),dot(-mvPosition.xyz,normalize(modelViewMatrix[1].xyz)),dot(-mvPosition.xyz,normalize(modelViewMatrix[2].xyz)));');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 yO,yU;varying vec3 yV;uniform vec2 yG;uniform vec3 yA,yB,yN;uniform vec4 yT;float yS(float d){float w=fwidth(d)*.8+1e-4;return 1.-smoothstep(-w,w,d);}').replace('#include <color_fragment>',`#include <color_fragment>
+   {vec2 pr=clamp(yV.xy/max(.4*length(yV),yV.z),-1.1,1.1);float R=yT.w,t=yT.x;vec2 c0=yT.z>.5?vec2(0.):vec2(.0,-.02),q=yO-c0-yG,qi=q-pr*R*.24;float r=length(qi)/R,a=atan(qi.y,qi.x);
+    float fb=.5+.5*sin(a*29.+3.*sin(a*5.+1.));fb=mix(fb,.5+.5*sin(a*53.+2.*sin(a*9.)),.4);fb=mix(.5,fb,smoothstep(.25,.5,r)*(1.-smoothstep(.85,1.,r)));
+    vec3 ir=mix(yB,yA,smoothstep(.2,.78,r));ir*=.72+.56*fb;ir=mix(ir,yA*.42,smoothstep(.72,.97,r)*.85);
+    /* la lumière traverse l’iris et ressort en bas */
+    ir+=yB*.7*smoothstep(.1,.95,-qi.y/R+.12)*(1.-smoothstep(.62,.95,r));
+    vec3 c=mix(mix(yN*1.6,yA*.3,t>2.5?.75:.35),ir,yS(r-1.));
+    float pu;vec2 z=(q-pr*R*.3)/R;if(t<.5)pu=length(z)-.4;else if(t<1.5)pu=length(z)-.66;else if(t<2.5){pu=(length(vec2(abs(z.x)+.62,z.y*.9))-.8);}else{pu=(length(vec2(abs(z.x)+.95,z.y*1.05))-1.06);}
+    float P=yS(pu);c=mix(c,yN*(t>2.5?1.6:.35),P);if(t>2.5){c+=yB*.5*exp(-length(z)*2.6)*(1.-P);c=mix(c,c*1.25+yA*.12,1.-P);}else c+=yA*.35*(1.-P)*smoothstep(.16,.0,pu);
+    /* l’ombre de la paupière, puis le bord humide */
+    float h=yU.y;c*=mix(1.,t>2.5?.55:.3,smoothstep(.6,1.,h));c*=mix(1.,.6,smoothstep(.14,.0,h));c*=mix(1.,.55,smoothstep(.36,.5,abs(yU.x-.5)));
+    /* les reflets glissent sur la cornée, devant tout le reste */
+    vec2 k=yO-c0+pr*R*.1-vec2(-yT.y*.33,.34)*R*(t>.5&&t<1.5?1.05:1.);k.x*=1.12;float s1=length(k)-R*(t>.5&&t<1.5?.27:t>2.5?.13:.2),s2=length(yO-c0+pr*R*.06-vec2(yT.y*.34,-.4)*R)-R*.085;
+    float nz=yV.z/length(yV);c+=mix(yB,vec3(.6,.75,1.),.6)*.35*pow(1.-clamp(nz,0.,1.),2.5);c=mix(c,vec3(1.),yS(s1)*.97);c=mix(c,vec3(1.),yS(s2)*(t>2.5?.35:.6));diffuseColor.rgb=c;}`)};
+  m.customProgramCacheKey=()=>'oeil3';return m},
+ LIM={},lidM=c=>{const f=v=>1-Math.exp(-Math.max(.02,v)*1.9),k=[c.r,c.g,c.b].map(v=>Math.round(f(v)*60)/60),id=k.join();return LIM[id]=LIM[id]||new T.MeshBasicMaterial({color:new T.Color(...k),vertexColors:true,side:T.DoubleSide,toneMapped:false})},
+ /* on cherche la peau autour de l’œil : il se tourne avec elle et affleure, ni noyé ni flottant */
+ O=new T.Object3D(),W=new T.Vector3(),
+ pose=(q,e)=>{if(e.po3)return e.po3;const r=e.r*1.42,s0=e.solo?0:1,sg=e.solo?Math.sign(e.p[0])||1:1,R={p:e.p.slice(),ry:e.ry??.35,rx:e.rx||0};e.po3=R;if(e.cav||e.solo||Math.abs(e.p[0])<.02)return R;const A=q.ge.attributes.position.array,N=q.ge.attributes.normal.array,L=[],tilt=.16+(e.hum||0)*.55;
+  for(let i=0;i<q.nb;i++){const x=A[i*3]-e.p[0],y=A[i*3+1]-e.p[1],z=A[i*3+2]-e.p[2];if(x*x+y*y+z*z<r*r*2.6)L.push(i)}if(L.length<6)return R;
+  const vue=()=>{O.position.set(...R.p);O.rotation.set(R.rx,R.ry,tilt,'YXZ');O.updateMatrix();return O.matrix.clone().invert()};
+  let M=vue(),n=[0,0,0],m=0;const f=W.set(0,0,1).applyEuler(O.rotation).toArray();for(const i of L){W.fromArray(A,i*3).applyMatrix4(M);const u=W.x/r/1.06,v=W.y/r/.8;if(u*u+v*v*2.4>1.2||N[i*3]*f[0]+N[i*3+1]*f[1]+N[i*3+2]*f[2]<.15)continue;for(let j=0;j<3;j++)n[j]+=N[i*3+j];m++}
+  if(m>3){const l=Math.hypot(...n)||1;n=n.map(v=>v/l);const ya=Math.atan2(n[0],n[2]);R.ry=cl(R.ry+cl((ya-R.ry)*.75,-.45,.45),0,1.15);R.rx=cl(R.rx-Math.asin(cl(n[1],-1,1))*.55,-.32,.3)}
+  M=vue();const D=[];for(const i of L){W.fromArray(A,i*3).applyMatrix4(M);const u=W.x/r/1.06,v=W.y/r/.8;if(u*u*1.05+(v-pli(u))**2*4.2>1||W.z<-r*1.4||W.z>r*1.6)continue;D.push(W.z/r-fond(cl(u,-1,1),v))}
+  if(D.length>3){D.sort((a,b)=>a-b);const d=cl(D[Math.floor(D.length*.9)]+.03,-.55,1.25)*r;W.set(0,0,d).applyEuler(O.rotation);R.p=[R.p[0]+W.x,R.p[1]+W.y,R.p[2]+W.z]}return R},
+ vieux=CR.make;
+ CR.make=function(k,st=0,o={}){const g=vieux(k,st,o),u=g.userData,q=CR.cache[k+st+(o.lo===2?(CR.pres(k,st)?'':'l'):o.lo?'l':'')];if(!q||!u.lids)return g;let n=0;
+  for(const e of q.extra){if(e.aur!=null||e.halo||e.nap||e.wing)continue;const c=e.one||e.solo?1:2;if(!e.st){n+=c*(1);continue}for(let i=0;i<c;i++){const l=u.lids[n++];if(!l)continue;
+   if(l.userData.am){const G=l.parent,old=l.userData.am,cer=G.children[1],s=e.solo?0:i?-1:1,gg=e.gs||s||Math.sign(e.p[0])||1,P=pose(q,e),bp=q.bn.find(z=>z.n===(e.bone||'head')).p;
+    G.position.set((s?P.p[0]*s:P.p[0])-bp[0],P.p[1]-bp[1],P.p[2]-bp[2]);G.rotation.set(P.rx,P.ry*(e.solo?1:s),G.rotation.z,'YXZ');
+    const m=new T.Mesh(oeilG,regM(e,gg,0)),z=.03+(e.av||0),pu=new T.Object3D(),Y=m.material.userData.Y;m.position.z=z;m.onBeforeRender=()=>{Y.yG.value.set(pu.rotation.y*.75*gg,-pu.rotation.x*.7)};
+    old.material.dispose();G.remove(old);cer.geometry=cadreG;cer.material=lidM(e.lc&&!e.cav?e.lc:lin(e.lid||'#1a1014'));cer.position.set(0,0,z);cer.scale.set(1,1,1);G.children.unshift(pu);pu.parent=G;G.add(m);l.userData.am=m}
+   else if(l.parent&&l.parent.parent){const G=l.parent.parent,m=G.children[1];if(m&&m.isMesh&&m.material.map){m.material.dispose();m.material=regM(e,e.gs||1,1)}}}}
+  return g}}
+
+/* ================ les ailes de peau ont des os : un doigt sur chaque nervure, une griffe au poignet, et tout bat ensemble ================ */
+{const T=THREE,OG={},OM={},osG=(e,st)=>{const id=[e.tx,e.a0,e.a1,e.s,st,e.R(0).toFixed(2),e.R(.3).toFixed(2)].join();if(OG[id])return OG[id];const n=e.rib||4,p=[],c=[],ix=[],K=5,V=8,cv=e.cv||.25,k=1+st*.12,R=e.R(0);
+  for(let f=0;f<=n;f++){const u=f/n,a=e.a0+(e.a1-e.a0)*u,L=e.R(u)*k,ca=Math.cos(a),sa=Math.sin(a),b=p.length/3;for(let i=0;i<=V;i++){const v=i/V*1.015,r=L*v,q=R*((f?.03:.05)*(1-.82*v)+(Math.abs(v-.5)<.07?.012:0)+.004);for(let j=0;j<K;j++){const w=j/K*6.2832,m=Math.cos(w)*q,z=Math.sin(w)*q;p.push((ca*r-sa*m)*e.s,sa*r+ca*m,-cv*v*v+z);const l=.62+.42*Math.cos(w)+.3*Math.abs(Math.sin(w));c.push(l,l,l*1.03)}}
+   for(let i=0;i<V;i++)for(let j=0;j<K;j++){const A=b+i*K+j,B=b+i*K+(j+1)%K;ix.push(A,B,A+K,B,B+K,A+K)}}
+  /* la griffe */const a=e.a0,r=e.R(0)*k*.52,x0=Math.cos(a)*r,y0=Math.sin(a)*r,b=p.length/3;for(let i=0;i<=4;i++){const t=i/4,q=R*.036*(1-t)+.002,X=x0+(-Math.sin(a)*.2+Math.cos(a)*.1*t)*t*R,Y=y0+(Math.cos(a)*.2+Math.sin(a)*.1*t)*t*R;for(let j=0;j<4;j++){const w=j/4*6.2832;p.push((X+Math.cos(a)*Math.cos(w)*q)*e.s,Y+Math.sin(a)*Math.cos(w)*q,-cv*.27+Math.sin(w)*q);const l=1.5+t*1.2;c.push(l,l,l*.95)}}for(let i=0;i<4;i++)for(let j=0;j<4;j++){const A=b+i*4+j,B=b+i*4+(j+1)%4;ix.push(A,B,A+4,B,B+4,A+4)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return OG[id]=g},
+ osM=c=>OM[c]=OM[c]||(()=>{const q=new T.Color(c).convertSRGBToLinear(),f=v=>1-Math.exp(-Math.max(.025,v)*1.8);return new T.MeshBasicMaterial({color:new T.Color(f(q.r),f(q.g),f(q.b)),vertexColors:true,side:T.DoubleSide,toneMapped:false})})(),
+ av=CR.make;
+ CR.make=function(k,st=0,o={}){const g=av(k,st,o),u=g.userData,q=CR.cache[k+st+(o.lo===2?(CR.pres(k,st)?'':'l'):o.lo?'l':'')];if(!q||!u.wings.length)return g;let n=0;for(const e of q.extra){if(!e.wing||e.aur!=null)continue;const w=u.wings[n++];if(!w||!e.os)continue;const m=new T.Mesh(osG(e,st),osM(e.os));m.castShadow=false;w.add(m)}return g}}
+
+/* les sculptures gardées sur l’appareil portent la marque de l’atelier : une ancienne forme est resculptée, jamais montrée */
+{const MARQUE='formes2',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}

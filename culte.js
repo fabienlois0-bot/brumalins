@@ -12,7 +12,7 @@ const OEC=[0,0].map(()=>document.createElement('canvas'));OEC[0].width=OEC[0].he
 function carreO(z,cv=OEC[0],n=448){const{e,w,h}=vueC(),q=Math.min(w,h)*z,x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(e,(w-q)/2,(h-q)/2,q,q,0,0,n,n);return cv}
 function regardO(z){const x=OEC[1].getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(carreO(z),0,0,224,224);const px=x.getImageData(0,0,224,224).data,n=++OE.n;return new Promise(ok=>{OE.at.set(n,ok);setTimeout(()=>{if(OE.at.delete(n))ok(null)},9e3);OE.w.postMessage({n,px},[px.buffer])})}
 /* pendant la recherche : un coup d’œil par seconde environ, en silence */
-function culteF(dt){if(!ar||!vueC().w)return;if(!OE.w){if(!OE.et&&H.t>1)oeil();return}if(OE.bz||AP&&(AP.st==='vol'||AP.st==='pose'&&H.nid&&H.nid.bon)||(OE.a-=dt)>0)return;
+function culteF(dt){if(HOMM.length)return;if(!ar||!vueC().w)return;if(!OE.w){if(!OE.et&&H.t>1)oeil();return}if(OE.bz||AP&&(AP.st==='vol'||AP.st==='pose'&&H.nid&&H.nid.bon)||(OE.a-=dt)>0)return;
  const h=H;OE.bz=1;OE.z^=1;regardO(OE.z?.68:1).then(r=>{OE.bz=0;OE.a=.45;if(!r||H!==h||H.ph!=='scan'||mode!=='hunt'||!ar)return;OE.dms=r.ms;juge(r.l)}).catch(()=>{OE.bz=0;OE.a=2})}
 /* deux regards d’accord, ou un seul très sûr */
 function juge(l){const t=performance.now();OE.l=OE.l.filter(q=>t-q.t<6e3).slice(-2);OE.l.push({t,l});const s={},n=OE.l.length;for(const q of OE.l)for(const[i,p]of q.l)s[i]=(s[i]||0)+p;const d=OE.l[n-1].l,av=n>1?OE.l[n-2].l:[],p2=i=>((d.find(q=>q[0]===i)||[0,0])[1]+(av.find(q=>q[0]===i)||[0,0])[1])/2;let b=-1,bp=0;for(const i in s){const p=Math.max(p2(+i),n>2?s[i]/3*1.1:0);if(p>bp){bp=p;b=+i}}

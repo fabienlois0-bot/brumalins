@@ -307,9 +307,9 @@ const ouM=()=>{const m=S.mon.find(m=>m.en>=0);return m?PLOTS[m.en]:null};
 /* texte, réussie ?, cible à montrer, action, éclats, nourriture, expérience */
 const DES={oeuf:'M12 2c5 0 8 8 8 12a8 8 0 0 1-16 0C4 10 7 2 12 2Z',maison:'M12 2 23 12h-3v10H4V12H1Z',pomme:'M12 7c4-4 10-1 10 5s-4 10-7 10c-1 0-2-.6-3-.6S10 22 9 22c-3 0-7-4-7-10S8 3 12 7Zm0-1c0-3 2-5 5-5 0 3-2 5-5 5Z',cible:'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm0 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z',feuille:'M20 3C9 3 4 8 4 14c0 2 1 4 2 5l5-8-3 9c8 2 13-5 12-17Z',epee:'M22 2 9 13l-3-2-2 2 3 3-5 5 1 2 5-5 3 3 2-2-2-3Z',ile:'M1 9c3-6 19-6 22 0-3 6-8 5-11 13C9 14 4 15 1 9Z',coeur:'M12 21C3 14 2 10 2 7.500 2 2 9 1 12 6c3-5 10-4 10 1.500C22 10 21 14 12 21Z'};
 const MIS=[['Fais éclore ton œuf',()=>S.mon.length>0,()=>COUV,()=>S.eggs[0]?eclot(0):couveuse(),40,60,10,'oeuf'],
+['Attrape un monstre',()=>Object.keys(S.seen).length>1,()=>'#go',()=>go(),80,60,20,'cible'],
 ['Enclos Feu',()=>S.enc.length>0,()=>AM?'#amo':'#oc',()=>boutique(),60,50,10,'maison'],
 ['Nourris ton monstre',()=>S.mon.some(m=>m.l>=4),()=>ouM()||'#ob',()=>{const m=S.mon[0];m&&fiche(m,home)},60,80,15,'pomme'],
-['Attrape un monstre',()=>Object.keys(S.seen).length>1,()=>'#go',()=>go(),80,60,20,'cible'],
 ['Plante des fruits',()=>S.ver.length>0,()=>VERG[0],()=>planter(0),50,60,15,'feuille'],
 ['Un 2ᵉ enclos',()=>S.enc.length>1,()=>AM?'#amo':'#oc',()=>boutique(),100,60,20,'maison'],
 ['Gagne un combat',()=>S.rk>0,()=>'#oa',()=>arene(),120,80,20,'epee'],
@@ -322,12 +322,12 @@ const MIS=[['Fais éclore ton œuf',()=>S.mon.length>0,()=>COUV,()=>S.eggs[0]?ec
 ['Arène : chapitre 2',()=>S.rk>9,()=>'#oa',()=>arene(),500,300,100],['25 espèces',()=>Object.keys(S.seen).length>24,()=>'#go',()=>go(),900,500,150],['5 îles',()=>S.il.length>4,()=>null,()=>aller(0,3,ZMIN),2000,1000,300],['Finis l’arène',()=>S.rk>=NC,()=>'#oa',()=>arene(),5000,3000,600]];
 function missionInit(){if(S.mi==null){S.mi=0;if(S.mon.length>1||S.rk||S.xp>40)S.vet=1;if(S.vet)while(MIS[S.mi]&&MIS[S.mi][1]())S.mi++}}
 /* les boutons arrivent un par un, quand ils servent */
-const DEV={oc:1,ob:2,go:3,avis:4,ca:4,oa:6};function devoile(){for(const k in DEV){const b=$(k),v=S.vet||S.mi>=DEV[k];if(b.classList.contains('pas')===v){b.classList.toggle('pas',!v);if(v&&devoile.p){b.classList.remove('neuf');void b.offsetWidth;b.classList.add('neuf')}}}devoile.p=1}
+const DEV={go:1,oc:2,ob:3,avis:4,ca:4,oa:6};function devoile(){for(const k in DEV){const b=$(k),v=S.vet||S.mi>=DEV[k];if(b.classList.contains('pas')===v){b.classList.toggle('pas',!v);if(v&&devoile.p){b.classList.remove('neuf');void b.offsetWidth;b.classList.add('neuf')}}}devoile.p=1}
 function mission(){devoile();const b=$('mis'),m=MIS[S.mi];b.hidden=!m;if(!m)return;const rd=S.vet||S.mi>8;if(b.classList.contains('rond')!==!!rd||!b.dataset.pl){b.dataset.pl=1;b.classList.toggle('rond',!!rd);b.dataset.h='';rd?$('cg').prepend(b):$('home').insertBefore(b,$('home').querySelector('.nav'))}const k=m[1](),i=dess(k?'M3 13 6 10l4 4L19 4l3 3-12 13Z':DES[m[7]||(/combat|chapitre|histoire/.test(m[0])?'epee':/le/.test(m[0])&&/île/.test(m[0])?'ile':/Unis/.test(m[0])?'coeur':/espèces/.test(m[0])?'cible':'pomme')],k?'#fff':'#ff9a1a',2);if(b.dataset.h!==S.mi+'/'+k){b.dataset.h=S.mi+'/'+k;b.setAttribute('aria-label',m[0]);b.innerHTML=rd?'<i>'+i+'</i>':'<i>'+i+'</i><b>'+(k?'Bravo !':m[0])+'</b><span>'+IC.gem+m[4]+'</span>';b.className=(k?'ok':'')+(rd?' rond':'');if(k)SON.ui('petitbravo')}}
 /* la main montre toujours la prochaine chose à toucher, sur l’île, dans les menus et en combat */
 function guide(t){const g=$('doigt'),m=MIS[S.mi];let p=null,c=null;const el=e=>{if(!e||!e.offsetParent)return;const r=e.getBoundingClientRect();if(r.bottom>60&&r.top<HTE-20)p=[r.left+r.width/2,Math.max(70,r.top+r.height*(e.closest('.nav,#sps,#mis')?.62:.25))]};
  if($('pop').hidden&&$('sheet').hidden){if(mode==='home'&&m&&S.mi<9&&!vol&&!dg){c=m[1]()?'#mis':m[2]();if(AM&&c!=='#amo')c=null;if(typeof c==='string'){el($(c.slice(1)));c=null}}
-  else if(mode==='book'&&S.mi<3&&m){if(m[1]())el(document.querySelector('#book .bk'));else el(S.mi===1?document.querySelector('#bc [data-e="0"]'):$('fd'))}
+  else if(mode==='book'&&S.mi>1&&S.mi<4&&m){if(m[1]())el(document.querySelector('#book .bk'));else el(S.mi===2?document.querySelector('#bc [data-e="0"]'):$('fd'))}
   else if(mode==='fight'&&B&&B.o&&S.rk===0){const a=leconCombat();if(typeof a==='number')c=[cp(a).x,cp(a).z];else el(a)}}
  if(c){const v=V(c[0],mode==='fight'?.5:1.4,c[1]).project(cam),x=(v.x+1)/2*LGE,y=(1-v.y)/2*HTE;if(x>10&&x<LGE-10&&y>90&&y<HTE-120)p=[x,y]}
  if(g.hidden!==!p)g.hidden=!p;if(p)g.style.transform='translate('+p[0].toFixed(1)+'px,'+(p[1]-6+Math.sin(t*6)*8).toFixed(1)+'px)'}

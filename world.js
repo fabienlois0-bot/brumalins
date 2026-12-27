@@ -1,3 +1,6 @@
+/* hommages rangés : plus jamais tirés, listés ni reconnus ; ceux qu’un joueur possède déjà continuent de marcher */
+const HOMM=[],ORIG=()=>ORIG.l||(ORIG.l=Object.keys(SP).filter(k=>!SP[k].des&&!SP[k].noel&&!SP[k].cb&&!SP[k].nuit&&k!=='nocthuline'));
+for(const k of HOMM)Object.defineProperty(SP,k,{value:SP[k],enumerable:false,configurable:true,writable:true});
 /* Lieux et matières : décors flous façon photo, sols, éclairage. */
 const WD=(()=>{const T=THREE,{hs,fbm,vor,tn,cl,mx}=CR;
 const PL=[['cuisine','Cuisine'],['bains','Salle de bain'],['salon','Salon'],['chambre','Chambre'],['bureau','Bureau'],['jardin','Jardin'],['rue','Rue'],['nature','Nature'],['garage','Garage, cave'],['grenier','Grenier']];
