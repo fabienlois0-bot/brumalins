@@ -161,7 +161,7 @@ function betesP(dt,t){const P=POV,B=P.uB.value,enc=obP(0);for(let i=1;i<7;i++)B[
   if(!e.ev&&(!pro||d<pro.d))pro=e}
  P.pro=pro;if(pro&&pro.g&&pro.d<9&&!H.lib)light((pro.x-P.x)*UC,(pro.z-P.z)*UC)}
 /* plus tu t’approches, plus ça vibre */
-function radarP(dt){const P=POV,e=P.pro,b=$('pvR'),d=e?e.d:99,n=d<5?3:d<9?2:d<17?1:0,id=e&&n?e.k+n:'';if(P.ra!==id){P.ra=id;b.hidden=!id;if(id){b.className='pr'+n+(vu(e.k)?'':' inc');b.innerHTML=imgM({k:e.k,l:1,g:{}})+'<i></i><i></i><i></i>';fillPics()}}if(n>1&&(P.vib-=dt)<0){P.vib=.16+d/9*.9;TACT.coup(clamp(1-d/9,.08,1));SON.carte.bat(.25*(1-d/9))}}
+function radarP(dt){const P=POV,e=P.pro,b=$('pvR'),d=e?e.d:99,n=d<5?3:d<9?2:d<17?1:0,id=e&&n?e.k+n:'';if(P.ra!==id){P.ra=id;b.hidden=!id;if(id){b.className='pr'+n+(vu(e.k)&&e.st!=='niche'?'':' inc');b.innerHTML=imgM({k:e.k,l:1,g:{}})+'<i></i><i></i><i></i>';fillPics()}}if(n>1&&(P.vib-=dt)<0){P.vib=.16+d/9*.9;TACT.coup(clamp(1-d/9,.08,1));SON.carte.bat(.25*(1-d/9))}}
 /* pendant la capture : l’herbe se couche autour de lui, la vue se tourne vers lui */
 function povC(dt,t){const P=POV;if(P.mi)return miC(dt,t);P.t+=dt;P.uT.value=P.t%3000;if(P.pc)return pcC(dt,t);if(H.lib)vueLib(dt);P.fv+=(62-P.fv)*Math.min(1,dt*3.5);if(H.yA!=null&&/monte|show/.test(H.ph)){const a=H.yA-yaw;yaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*7)}const B=P.uB.value;mondeP(dt,t);if(H.lib)betesP(dt,t),obsF(dt,t);else for(let i=1;i<7;i++)B[i].w=0;if(P.cib){const q=P.cli=Math.min(1,(P.cli||0)+dt*2.5);B[1].set(P.cib[0]*UC,P.cib[1]*UC,2.5,-1.35*q);const u=P.cib[0]-P.x,v=P.cib[1]-P.z;B[2].set((P.x+u*.45)*UC,(P.z+v*.45)*UC,1.9,-1.35*q);B[0].z=1.6}}
 /* la caméra du téléphone laisse la place au monde en 3D, sans perdre le monstre */
