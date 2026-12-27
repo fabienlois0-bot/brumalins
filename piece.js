@@ -43,6 +43,7 @@ function scDevant(s=SC){const g=new THREE.BufferGeometry();g.setAttribute('posit
 /* ---------- un morceau : la surface nette, et derrière elle ce qu’on devine ---------- */
 function scMorceau(s,o,T,F,tw,th,W,H){const at=(a,n)=>a.isBufferAttribute||a.isInterleavedBufferAttribute?a:new THREE.BufferAttribute(a,n),gm=(p,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',at(p,3));g.setAttribute('uv',at(o.uv,2));g.setAttribute('normal',at(o.no,3));g.setAttribute('bo',at(o.bo,1));g.setIndex(new THREE.BufferAttribute(i,1));return g},A=new THREE.Mesh(gm(o.pos,o.ix),scMat(T,0,tw,th,F)),B=new THREE.Mesh(gm(o.fp,o.fx),scMat(F,1,W,H));for(const m of[A,B]){m.material.uniforms.uB.value=.24+s.L.length*.012+(m===B?.03:0);m.position.copy(scO());if(o.ec)m.scale.setScalar(o.ec);m.frustumCulled=false;m.material.uniforms.uG.value.set(...o.g);s.g.add(m)}{const n=s.L.length*.01;A.renderOrder=-2-n;B.renderOrder=-1.6-n;}return{A,B}}
 /* ---------- une image de plus ---------- */
+const SCMX=24;
 async function scPrise(){const s=SC;if(!s||s.bz)return;const{e,w,h}=vueC();if(!w)return;s.bz=1;try{const z=Math.min(1,1280/Math.max(w,h)),C=document.createElement('canvas');C.width=Math.round(w*z);C.height=Math.round(h*z);let q=null,fv=62;const po=w/h,W=po<.7?192:po<1?224:po<1.4?256:320,H=po<.7?352:po<1?288:po<1.4?192:192;
   C.getContext('2d').drawImage(e,0,0,C.width,C.height);q=visee().clone();fv=ANC.fov;const f=V(0,0,-1).applyQuaternion(q);s.v0=f;const M=await PRF.lis(C,C.width,C.height,C.width,C.height,W,H,null,1);if(SC!==s)return;if(!M){s.ra=(s.ra||0)+1;return}
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(C,0,0,W,H);const px=x.getImageData(0,0,W,H).data,pc=px.slice(),sc0=Math.max(LGE/w,HTE/h),t=Math.tan(fv*Math.PI/360)*sc0/HTE,o=await SCW.dem({W,H,q:q.toArray(),tx:t*w,ty:t*h,d:M.d.buffer,px:px.buffer},[M.d.buffer,px.buffer]);if(SC!==s)return;
@@ -70,7 +71,7 @@ function scPose(){const s=SC;if(!s||s.pc)return;pcGarde(s);SC=null;SCR=s;sc.remo
 function scJette(){scPose();const s=SCR;SCR=null;if(!s)return;if(s.id&&s.id===PCE){pcVide();PCM=s;return}scVide(s)}
 function scVide(s){for(const k of s.L){for(const m of[k.A,k.B]){m.geometry.dispose();m.material.dispose()}for(const t of[k.T,k.F,k.t2])if(t)t.dispose()}if(s.dv){s.dv.geometry.dispose();s.dv.material.dispose()}if(s.cq){s.cq.geometry.dispose();s.cq.material.dispose()}if(s.vx){s.vx.o.geometry.dispose();s.vx.o.material.dispose()}}
 function scFin(){S.sc=0;save();scPose();SON.ui('appareil');H={ph:'scan',t:0,nx:.6,vt:{},ch:0};if(AP&&AP.g)AP.g.visible=true;scanUI()}
-function scUI(){if(SC&&SC.pc)return;const v=!!SC&&!!H&&H.ph==='sc';$('scT').hidden=!v;$('scC').hidden=!v||!SC.L.length;$('scB').hidden=!v||!SC.on;if(v&&SC.on)$('scB').dataset.s=SC.st;$('hunt').classList.toggle('sc',v);if(!v)$('scN').hidden=true}
+function scUI(){if(SC&&SC.pc)return;const v=!!SC&&!!H&&H.ph==='sc';$('scT').hidden=!v;$('scC').hidden=!v||!SC.L.length;$('scB').hidden=!v||!SC.on;if(v&&SC.on)$('scB').dataset.s=SC.st;$('hunt').classList.toggle('sc',v);if(!v)$('scN').hidden=true;miBtn()}
 /* ---------- où peut-on se tenir : on interroge la vraie forme de la pièce ---------- */
 /* distance de ce qu’on voit dans cette direction (0 : pas filmé) */
 const scLoin=(x,y,z)=>{const s=SC,L=Math.hypot(x,y-1.6,z),a=Math.atan2(x,-z)/6.28318530718,u=Math.floor((a-Math.floor(a))*720)%720,v=Math.floor((75-Math.asin(clamp((y-1.6)/L,-1,1))*57.29578)*2);if(v<0||v>299||!s.rho)return 0;const r=s.rho[v*720+u];return r>0?1/r:0};
@@ -139,7 +140,7 @@ function scF(dt,t){const s=SC;if(!s)return;H.t+=dt;$('arc').setAttribute('stroke
  else if(!s.on){say((S.scn||0)<3?'Tourne-toi doucement':'')}else if((S.scn||0)<3&&s.t-(s.ts||0)<4.5)say((S.scp||0)<30?'Glisse le doigt pour te pencher':s.M.length?'Trouve-le et touche-le':'');else if(!s.nh||s.t-(s.ts||0)<9)say('');
  /* le vrai regard, sans le penché */
  const q=visee(),f=V(0,0,-1).applyQuaternion(q),va=s.fp?Math.acos(clamp(s.fp.dot(f),-1,1))/Math.max(dt,.008):9;s.fp=f;s.va=(s.va??9)+(va-(s.va??9))*Math.min(1,dt*9);
- if(!s.bz&&/^ok/.test(PRF.et)&&s.va<.85&&s.L.length<16&&(s.at=(s.at||0)-dt)<0){let ne=!s.L.length;if(!ne){ne=true;const a=Math.atan2(f.x,-f.z),b=Math.asin(f.y);for(const k of s.L){const A=Math.atan2(k.f.x,-k.f.z),B=Math.asin(k.f.y);if(Math.abs(Math.atan2(Math.sin(a-A),Math.cos(a-A)))<.36&&Math.abs(b-B)<.5){ne=false;break}}}if(ne){s.at=.15;scPrise()}}
+ if(!s.bz&&/^ok/.test(PRF.et)&&s.va<.85&&s.L.length<SCMX&&(s.at=(s.at||0)-dt)<0){let ne=!s.L.length;if(!ne){ne=true;const a=Math.atan2(f.x,-f.z),b=Math.asin(f.y);for(const k of s.L){const A=Math.atan2(k.f.x,-k.f.z),B=Math.asin(k.f.y);if(Math.abs(Math.atan2(Math.sin(a-A),Math.cos(a-A)))<.43&&Math.abs(b-B)<.5){ne=false;break}}}if(ne){s.at=.15;scPrise()}}
  if(!s.on&&s.L.length&&s.t-s.t1>(s.L.length>2?1.6:3.4)&&s.L[0].A.material.uniforms.uK.value){s.ts=s.t;scStyle(S.scs!=null&&(S.scn||0)>3?S.scs:scChoix())}
  if(s.L.length&&!s.hb&&!s.M.length&&!s.nh&&(s.hx=(s.hx||0)-dt)<0){s.hx=2.5;scHabite()}
  scBetes(dt,t);scRond()}
