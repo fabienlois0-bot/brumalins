@@ -36,9 +36,9 @@ function monte(o){if(o.v===2)return compl(o);const n={v:2,p:(o.p||0)+1,sh:(o.sh|
 /* progression : l’ancienne courbe, pour garder le niveau des parties déjà commencées, et la nouvelle, bien plus longue */
 function xpA(n){return 30+25*n+6*n*n}function xpB(n){return Math.round(60*Math.pow(n,1.9)*Math.pow(1.03,Math.max(0,n-8)))}
 var S=null,ref=null,tm,DB=null,ME=null,USR=null;
-try{const o=JSON.parse(localStorage.getItem('brumalins'));if(o&&(o.own||o.v===2))S=monte(o)}catch(e){}if(!S)S=monte({p:-1});
+try{const o=JSON.parse(localStorage.getItem('brumalins'));if(o&&(o.own||o.v===2))S=monte(o)}catch(e){}if(!S){S=monte({p:-1});S.rz=1}
 for(const m of S.mon){m.l=Math.min(LM,m.l)}
-const isNew=()=>S.p<=1||!!S.ze;
+const isNew=()=>S.p<=1||!!S.nf;
 function save(){S.p++;try{localStorage.setItem('brumalins',JSON.stringify(S))}catch(e){}if(ref){clearTimeout(tm);tm=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),1200)}}
 const trouve=id=>S.mon.find(m=>m.id===id),vu=k=>!!S.seen[k]||!!(SP[k]&&SP[k].des),equipe=()=>S.team.map(trouve).filter(Boolean),moy=()=>{const t=equipe();return t.length?t.reduce((a,m)=>a+m.l,0)/t.length:3};
 const dans=s=>S.mon.filter(m=>m.en===s);
@@ -55,9 +55,11 @@ var bloque=/\bClaude\//.test(navigator.userAgent)&&/iPhone|iPad|Android/.test(na
 (async()=>{if(!window.claude||!claude.use){mkErr='Le marché des joueurs fonctionne seulement quand le jeu est ouvert dans Claude.';return}
  claude.use('permissions').then(async p=>{perm=p;if(p&&p.state)bloque=bloque||await p.state('camera')==='unavailable'}).catch(()=>{});
  try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&u&&await u.id();if(!id){mkErr='Connecte-toi à Claude pour accéder au marché des joueurs.';return}DB=db;ME=id;USR=u;
-  marcheOuvre();const r=db.doc('data/users/'+id+'/save'),s=await r.get();
+  while(!window.PRET)await new Promise(r=>setTimeout(r,60));marcheOuvre();const r=db.doc('data/users/'+id+'/save'),s=await r.get();
   if(!s.exists&&s.metadata&&s.metadata.fromCache)return;
-  if(s.exists){const d=monte(JSON.parse(JSON.stringify(s.data())));if(d.mon&&d.mon.length&&d.p>S.p){S=d;if(mode==='home')home()}}
+  /* une partie d’avant la remise à zéro ne revient jamais toute seule : elle est mise de côté */
+  if(s.exists){const d=monte(JSON.parse(JSON.stringify(s.data())));if(!d.rz){if(d.mon&&d.mon.length){zeroK(d);await db.doc('data/users/'+id+'/avant').set(JSON.parse(JSON.stringify(d))).catch(()=>{})}}else if(d.mon&&d.p>S.p){S=d;if(mode==='home')home()}}
+  if(!zeroL().length)db.doc('data/users/'+id+'/avant').get().then(q=>{if(q.exists&&!zeroL().length)zeroK(monte(JSON.parse(JSON.stringify(q.data()))))}).catch(()=>{});
   ref=r;save()}catch(e){}})();
 /* ---------- son ---------- */
 let ac;function wake(){try{if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new(window.AudioContext||webkitAudioContext)();SON.branche(ac)}if(ac.state!=='running')ac.resume()}catch(e){}}
@@ -93,7 +95,7 @@ function free(m){if(!m)return;sc.remove(m);if(m.userData.mats)m.userData.mats.fo
 var pr=1.75;
 /* vignettes : fabriquées une par une, gardées sur l’appareil */
 const th={},ts=new THREE.Scene(),tc=new THREE.PerspectiveCamera(30,1,.1,50),BL='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';{const a=new THREE.DirectionalLight('#fff0dc',2.5),b=new THREE.DirectionalLight('#a8d4ff',2.2),c=new THREE.DirectionalLight('#ffc8a0',.9);a.position.set(-3,6,5);b.position.set(4,3.5,-4.5);c.position.set(-5,1.5,-3);ts.add(a,b,c)}
-let idb=null;try{const q=indexedDB.open('brumalins-vignettes-16',1);q.onupgradeneeded=()=>{q.result.createObjectStore('p');q.result.createObjectStore('s')};q.onsuccess=()=>{idb=q.result;const c=idb.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const r=c.result;if(!r){thReady();return}th[r.key]=th[r.key]||r.value;r.continue()}}}catch(e){}
+let idb=null;try{const q=indexedDB.open('brumalins-vignettes-17',1);q.onupgradeneeded=()=>{q.result.createObjectStore('p');q.result.createObjectStore('s')};q.onsuccess=()=>{idb=q.result;const c=idb.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const r=c.result;if(!r){thReady();return}th[r.key]=th[r.key]||r.value;r.continue()}}}catch(e){}
 /* les sculptures des monstres qu’on possède restent sur le téléphone : ils sont là dès l’ouverture */
 CR.DEPOT.lit=id=>new Promise(ok=>{if(!idb)return ok(null);const q=idb.transaction('s').objectStore('s').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)});
 CR.DEPOT.met=(k,st,f)=>{if(!idb||!S.mon.some(m=>m.k===k&&stage(m.l)===st))return;try{const o=idb.transaction('s','readwrite').objectStore('s');o.put(f(),k+'.'+st);const q=o.getAllKeys();q.onsuccess=()=>{if(q.result.length<90)return;const g=new Set(S.mon.map(m=>m.k+'.'+stage(m.l)));q.result.filter(i=>!g.has(i)).forEach(i=>o.delete(i))}}catch(e){}};

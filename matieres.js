@@ -97,5 +97,55 @@ const sujetDe=(l,m,x)=>{const a=Object.keys(SUJ).filter(s=>SUJ[s][2]===l&&SUJ[s]
  av=CR.make;
  CR.make=function(k,st=0,o={}){const g=av(k,st,o),u=g.userData,q=CR.cache[k+st+(o.lo===2?(CR.pres(k,st)?'':'l'):o.lo?'l':'')];if(!q||!u.wings.length)return g;let n=0;for(const e of q.extra){if(!e.wing||e.aur!=null)continue;const w=u.wings[n++];if(!w||!e.os)continue;const m=new T.Mesh(osG(e,st),osM(e.os));m.castShadow=false;w.add(m)}return g}}
 
+/* ================ les peaux dessinées : écailles, poils, plaques, fissures, bulles… et la marque du type, posées par-dessus la couleur ================ */
+{const FAM={ecaille:1,cuirf:2,poilc:3,duvet:4,chitine:5,pierre:6,acier:7,humide:8,ecorcef:9},
+ TYP='flamme feuille roc eclair nageoire cristal acier epine plume plume roc cristal epine epine os eclair ruban ruban acier plume plume ruban cristal os feuille ruban epine acier roc cristal cristal ruban acier feuille feuille eclair roc nageoire eclair roc ruban feuille nageoire acier acier os plume plume flamme feuille nageoire ruban'.split(' '),
+ TI={flamme:1,feuille:2,eclair:3,nageoire:4,cristal:5,ruban:6,epine:7,roc:8,os:9},
+ tete=`#include <common>
+uniform vec4 uF3;uniform vec3 uF4;float dE=0.;float bd(float d,float w){float a=fwidth(d)*.8+1e-4;return 1.-smoothstep(w-a,w+a,abs(d));}`,
+ corps=`
+   {vec3 an=abs(vQ);float mA=max(an.x,max(an.y,an.z)),mB=an.x+an.y+an.z-mA-min(an.x,min(an.y,an.z)),sw=smoothstep(.0,.16,mA-mB);vec2 uv=an.x>=mA?vec2(vP.z,vP.y):an.y>=mA?vec2(vP.x,-vP.z):vec2(vP.x,vP.y);float px=length(fwidth(vP)),mu=smoothstep(.22,.5,vT.x)*(1.-clamp(vT.z*2.,0.,1.)),F=uF3.x,sd=uF3.z,dv=smoothstep(.3,.62,dos),lum=dot(diffuseColor.rgb,vec3(.333));vec3 cl0=diffuseColor.rgb;
+    if(mu>.01){float fin=1.-smoothstep(.018,.05,px);
+    if(F>50.){}else if(F<1.5){/* écailles en tuiles, plus grandes sur le dos */
+     float sc=mix(13.,9.5,uF3.w);vec2 q=uv*vec2(sc,sc*1.2)+sd;float rw=floor(q.y);q.x+=mod(rw,2.)*.5;float cx=fract(q.x)-.5,fy=fract(q.y),arc=cx*cx*2.6,up=step(arc,fy);float id=h3(vec3(floor(q.x+(1.-up)*.5),rw-(1.-up),3.));float g=up>.5?(fy-arc):(fy+1.-(abs(cx)-.5)*(abs(cx)-.5)*2.6);float li=bd(fy-arc,.045);float k=mu*sw*fin*mix(.35,1.,dv);diffuseColor.rgb*=mix(1.,(1.16-.34*clamp(g,0.,1.))*(.9+.2*id),k);diffuseColor.rgb*=1.-.5*li*k;}
+    else if(F<2.5){/* cuir : plis fins et pores */
+     float a=vn(vP*vec3(9.,15.,9.)+sd),b=abs(vn(vP*vec3(4.2,8.5,4.2)+sd+3.)-.5);float li=1.-st(b,.028);float po=st(vn(vP*31.),.8);diffuseColor.rgb*=mix(1.,.9+.2*a,mu*fin);diffuseColor.rgb*=1.-(.3*li*st(vn(vP*2.1+sd),.42)+.2*po)*mu*fin;}
+    else if(F<3.5){/* poil : mèches couchées vers l’arrière, trois tons */
+     vec2 r=vec2(uv.x*.86+uv.y*.5,uv.y*.86-uv.x*.5);r.x+=.05*sin(r.y*9.+sd);float a=vn(vec3(r.x*34.,r.y*5.2,sd)),b=vn(vec3(r.x*21.+7.,r.y*3.6,sd+4.)),c=vn(vec3(r.x*62.,r.y*8.,sd+9.));float k=mu*sw*fin;diffuseColor.rgb*=1.-.3*st(b,.63)*k;diffuseColor.rgb+=(cl0*.42+.012)*st(a,.68)*k;diffuseColor.rgb*=mix(1.,.86+.28*c,k*(1.-smoothstep(.01,.022,px)));}
+    else if(F<4.5){/* duvet : petites plumes en tuiles avec leur nervure */
+     vec2 q=uv*vec2(10.5,8.5)+sd;float rw=floor(q.y);q.x+=mod(rw,2.)*.5;float cx=fract(q.x)-.5,fy=fract(q.y),arc=pow(abs(cx)*2.,1.6)*.62,up=step(arc,fy),nx=up>.5?cx:abs(cx)-.5,g=up>.5?fy-arc:fy+.4;float k=mu*sw*fin;diffuseColor.rgb*=mix(1.,1.14-.3*clamp(g,0.,1.),k);diffuseColor.rgb*=1.-.4*bd(fy-arc,.04)*k;diffuseColor.rgb+=cl0*.3*bd(nx,.022)*step(g,.6)*k;diffuseColor.rgb*=1.-.13*st(sin((g*2.2+abs(nx)*3.)*17.),.35)*k*(1.-smoothstep(.008,.02,px));}
+    else if(F<5.5){/* chitine : piqûres alignées et lignes de coque, reflet qui vire */
+     float b=vP.y*3.1+vP.z*2.2+.3*vn(vP*2.+sd),li=bd(fract(b)-.5,.022);vec2 q=uv*17.;vec2 c=fract(q)-.5;float pt=(1.-st(length(c),.17))*step(.45,h3(vec3(floor(q),sd)));float k=mu*fin;diffuseColor.rgb*=1.-(.45*li+.3*pt*sw)*k;diffuseColor.rgb+=cl0*.3*bd(fract(b)-.44,.02)*k;float fr0=1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.gbr*.7+uGl*.2,smoothstep(.45,.95,fr0)*.35*mu);}
+    else if(F<6.5){/* pierre : strates, éclats, grains */
+     float s1=vn(vP*vec3(3.,1.2,3.)+sd),y=fract(vP.y*3.4+s1*1.1),li=bd(y-.5,.03)*st(vn(vP*2.7+sd),.4);float gr1=vn(vP*24.),gr2=st(vn(vP*13.+sd),.7);diffuseColor.rgb*=mix(1.,(.88+.24*gr1)*(.93+.14*step(.5,y)),mu*fin);diffuseColor.rgb*=1.-.42*li*mu;diffuseColor.rgb+=(cl0*.35+.02)*(bd(y-.42,.02)*st(vn(vP*2.7+sd),.4)+gr2*.6)*mu*fin;}
+    else if(F<7.5){/* acier : panneaux, joints creux, rivets */
+     vec2 q=uv*vec2(2.7,3.3)+.31+sd;float rw=floor(q.y);q.x+=h3(vec3(rw,sd,2.));vec2 f=fract(q),e=min(f,1.-f)/vec2(2.7,3.3);float d=min(e.x,e.y),k=mu*sw,id=h3(vec3(floor(q),5.));diffuseColor.rgb*=mix(1.,.86+.28*id,k*.8);diffuseColor.rgb*=1.-.62*(1.-st(d,.011))*k;diffuseColor.rgb+=(cl0*.55+.03)*bd(d-.018,.005)*k*fin;vec2 rv=e-vec2(.042);float rl=length(rv);diffuseColor.rgb*=1.-.55*(1.-st(rl,.016))*k;diffuseColor.rgb+=(cl0*.8+.06)*(1.-st(length(rv+vec2(-.003,-.004)),.009))*k;diffuseColor.rgb*=mix(1.,.93+.14*vn(vec3(uv.x*4.,uv.y*70.,1.)),k*fin);}
+    else if(F<8.5){/* peau humide ou gelée : bulles prises dedans, halos */
+     if(uF3.w>.5){vec3 q=vP*5.2;q.y-=uTR*.12;vec3 c=floor(q),o=vec3(h3(c),h3(c+5.),h3(c+9.))*.5-.25;float rZ=.1+.16*h3(c+2.),l=length(fract(q)-.5-o);float in1=1.-st(l,rZ),ri=in1*smoothstep(rZ*.55,rZ,l);diffuseColor.rgb+=(cl0*.5+.05)*(ri+.25*in1)*mu;diffuseColor.rgb*=.88+.3*vn(vP*3.-vec3(0.,uTR*.1,0.));}
+     else{vec2 q=uv*8.5+sd;vec2 i0=floor(q),f=fract(q)-.5;float rZ=.12+.24*h3(vec3(i0,sd)),l=length(f);float ve=(1.-st(l,rZ))*step(.5,h3(vec3(i0,sd+3.)))*dv;diffuseColor.rgb=mix(diffuseColor.rgb,cl0*(1.25-.5*l/rZ),ve*sw*mu*.9);diffuseColor.rgb*=1.-.4*bd(l-rZ,.03)*step(.5,h3(vec3(i0,sd+3.)))*dv*sw*mu;}}
+    else{/* écorce : longues fentes et nœuds */
+     float a=abs(vn(vec3(vP.x*9.,vP.y*2.1,vP.z*9.)+sd)-.5),li=1.-st(a,.045);float b=vn(vec3(vP.x*22.,vP.y*3.4,vP.z*22.));diffuseColor.rgb*=mix(1.,.82+.36*b,mu*fin);diffuseColor.rgb*=1.-.5*li*mu;diffuseColor.rgb+=cl0*.3*bd(a-.065,.012)*mu*fin;}}
+    /* la marque du type */
+    float t=uF3.y,m2=smoothstep(.2,.45,vT.x)*(1.-clamp(vT.z*2.,0.,1.));if(t>.5&&m2>.01){
+     if(t<1.5){/* braises qui respirent dans les creux du bas */float n=vn(vP*5.5+vec3(sd,-uTR*.25,0.)),v=1.-smoothstep(.0,.045,abs(n-.5)),b=smoothstep(.95,.15,vP.y)*st(vn(vP*1.7+sd),.44);dE=v*b*(.55+.45*sin(uTR*2.+vP.y*6.+n*9.))*m2;}
+     else if(t<2.5){/* mousse sur le dessus */float n=vn(vP*7.+sd)*.7+vn(vP*19.)*.3,b=st(n+vQ.y*.62,1.02)*m2;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.03,.13,.02),vec3(.16,.34,.05),vn(vP*30.))*(.6+lum),b*.8);}
+     else if(t<3.5){/* un arc court sous la peau, par à-coups */float n=abs(vn(vP*3.6+vec3(sd,floor(uTR*7.)*.0,uTR*.35))-.5),p=step(.62,h3(vec3(floor(uTR*5.),sd,1.)))*.8+.2;dE=(1.-smoothstep(.0,.02,n))*st(vn(vP*1.9+sd+uTR*.2),.55)*p*m2;}
+     else if(t<4.5){/* reflets d’eau qui glissent */vec3 w=vP*4.6;w+=.6*sin(w.yzx*1.3+uTR*.7);float n=abs(sin(w.x+sin(w.y))+sin(w.z*1.1+w.x*.5)*.6);dE=(1.-smoothstep(.0,.13,n))*.3*smoothstep(.35,.8,dos)*m2;}
+     else if(t<5.5){/* givre et éclats sur les arêtes */vec3 q=vP*11.,c=floor(q);float s1=step(.86,h3(c+sd)),l=length(fract(q)-.5);float e=(1.-smoothstep(.06,.34,l))*s1*(.4+.6*pow(max(0.,sin(uTR*1.6+h3(c)*40.)),6.));dE=e*.9*m2;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.88,1.)*(.35+lum),st(vn(vP*9.+sd)*.5+vQ.y*.5,.66)*.45*m2);}
+     else if(t<6.5){/* un voile de rêve qui tourne */vec3 w=vP*2.6+vec3(0.,uTR*.15,sd);w+=.9*sin(w.zxy*1.4);float n=.5+.5*sin(w.x*1.3+w.y*2.+w.z);diffuseColor.rgb=mix(diffuseColor.rgb,uF4*(.35+lum*1.2),smoothstep(.72,.96,n)*.42*m2);}
+     else if(t<7.5){/* ocelles sombres bordées de clair */vec2 q=uv*5.2+sd;vec2 i0=floor(q),f=fract(q)-.5-(vec2(h3(vec3(i0,1.)),h3(vec3(i0,2.)))-.5)*.4;float rZ=.1+.12*h3(vec3(i0,3.)),l=length(f),o=step(.52,h3(vec3(i0,4.)))*sw*dv*m2;diffuseColor.rgb*=1.-.5*(1.-st(l,rZ))*o;diffuseColor.rgb+=(uGl*.35)*bd(l-rZ-.045,.022)*o;}
+     else if(t<8.5){/* poussière claire sur le dessus */diffuseColor.rgb=mix(diffuseColor.rgb,cl0*.55+vec3(.16,.13,.1),st(vn(vP*8.+sd)*.55+vQ.y*.5,.72)*.4*m2);}
+     else{/* os : fêlures fines */float n=abs(vn(vP*4.+sd)-.5);diffuseColor.rgb*=1.-.45*(1.-st(n,.016))*st(vn(vP*1.6+sd),.45)*m2;}}
+   }
+   eg=0.;`,
+ graine=k=>{let h=5;for(const c of k||'x')h=h*31+c.charCodeAt(0)>>>0;return h%89/8.9},
+ peindre=(m,k,spec)=>{const U=m.userData.U;if(!U||m.userData.f3||!spec||!spec.neo)return;m.userData.f3=1;const p=spec.peau||'cuirf',gel=(spec.wet||0)>=1&&(spec.ro||1)<.09,email=!gel&&(spec.wet||0)>.8,F=gel?8:email?0:FAM[p]||2,sp=typeof SP!=='undefined'&&SP[k],el=sp&&sp.el?sp.el[0]:-1,e2=typeof EL!=='undefined'&&sp&&sp.el&&EL[sp.el[1]??sp.el[0]];
+  const V={uF3:{value:new THREE.Vector4(F||2,email?0:TI[TYP[el]]||0,graine(k),gel?1:/cobra|serpent|lezard|dragon/.test(spec.co||'')?1:0)},uF4:{value:new THREE.Color(e2?e2.c:spec.glow||'#c8a8ff').convertSRGBToLinear()}};if(email)V.uF3.value.x=99;Object.assign(U,V);
+  const av=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{av(s,r);Object.assign(s.uniforms,V);if(s.fragmentShader.indexOf('float vn(vec3')<0)return;s.fragmentShader=s.fragmentShader.replace('#include <common>',tete).replace('\n   eg=0.;',corps).replace('e0=clamp(vT.z*1.3+eM,0.,1.)','e0=clamp(vT.z*1.3+eM+dE,0.,1.)').replace('+uMc*eM*1.5+','+uMc*eM*1.5+(uGl*1.5+.12)*dE+')};m.customProgramCacheKey=()=>ck.call(m)+'P3'},
+ av=CR.make,tm=CR.temoin;
+ CR.make=function(k,st=0,o={}){const g=av(k,st,o);if(!SP[k]||!SP[k].cul)for(const m of g.userData.mats)peindre(m,k,CR.SPEC[k]);return g};
+ /* le témoin chauffe le vrai programme : peau dessinée et œil taillé compris */
+ CR.temoin=(f,w,n)=>{const g=tm(f,w,n);if(n)for(const m of g.userData.mats)peindre(m,'',{neo:1,peau:'cuirf'});return g}}
+
 /* les sculptures gardées sur l’appareil portent la marque de l’atelier : une ancienne forme est resculptée, jamais montrée */
-{const MARQUE='formes3',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}
+{const MARQUE='formes5',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}

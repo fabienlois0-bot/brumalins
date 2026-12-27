@@ -206,6 +206,20 @@ function surgit(sty,cs,k,pos,ht=1){if(!pret(30))return;const t=maint(),o=sortie(
  else if(sty==='guette'){grains(t,.45,4,q=>CP[b](q,.3,o));CP[b](t+1.08,.35,o);CP[b](t+1.46,.95,o);nz(t+1.44,.3,{c:'r',f:700,f2:3000,q:1,v:.7,out:o})}
  else if(sty==='perce'){texture(b,t,1,.9,o,1);osc(t,52,1,{ty:'sawtooth',f2:110,v:.28,a:.7,sat:1,lp:600,out:o});CP[b](t+.9,1.1,o);boum(t+.9,120,42,.5,.9,o)}
  else{osc(t,140,.8,{ty:'sawtooth',f2:620,v:.2,vib:[17,.12],lp:2200,out:o});nz(t,.85,{c:'r',f:500,f2:3600,q:1.5,v:.8,a:.5,am:[13,.8,'sine',34],out:o});CP[b](t+.7,1,o);boum(t+.7,150,52,.35,.8,o)}}
+/* ---------- le ciel du monde minuscule ---------- */
+function ciel(n,v=1,at=0,pos){if(!pret(n==='pluie'||n==='flot'?-10:10))return;const t=maint()+(at||0),o=sortie({v,pos:tete(pos),rev:.3,gr:/tonnerre|gronde|fin|vague/.test(n)?.35:.1,vie:7});
+ if(n==='pluie'){nz(t,2.9,{f:6200,q:.35,v:.1,a:.6,ten:1,r:.8,out:o});nz(t,2.9,{c:'r',f:1500,q:.5,v:.13,a:.6,ten:1,r:.8,out:o});grains(t,2.6,16,q=>{const f=rr(900,2600);osc(q,f,rr(.02,.05),{f2:f*rr(1.2,1.7),v:rr(.015,.05),a:.002,out:o})});grains(t,2.6,9,q=>nz(q,rr(.01,.03),{c:'k',f:rr(1400,4200),q:1,v:rr(.1,.3),out:o}))}
+ else if(n==='tonnerre'){nz(t,.09,{c:'b',ty:'highpass',f:2200,q:.5,v:.55*v,out:o});grains(t,.5,7,(q,k)=>nz(q,.12,{c:'k',f:rr(700,2600),q:.6,v:.9*(1-k*.6),out:o}));boum(t+.03,92,30,1.1,1,o);nz(t+.05,3.6,{c:'m',f:260,f2:70,q:.5,v:1.5,a:.05,am:[5.5,.7,'sine',1.4],out:o});nz(t+.6,3.4,{c:'m',f:130,f2:48,q:.6,v:1.6,a:.5,am:[2.6,.8,'sine',.9],out:o})}
+ else if(n==='gronde'){nz(t,3.2,{c:'m',f:95,f2:58,q:.7,v:1.7,a:.9,am:[7,.5,'sine',11],out:o});osc(t,43,3.1,{f2:36,v:.4,a:.8,sat:1,lp:240,out:o});grains(t+.4,2.4,12,(q,k)=>CP.verre(q,.03+.1*k,o))}
+ else if(n==='verre'){grains(t+.05,1,9,(q,k)=>corps(q,rr(1500,2300),[[1,.5,1],[2.7,.3,.4]],.05+.13*k,o),.8);corps(t+1.05,980,[[1,1.2,1],[2.6,.8,.5],[5.2,.4,.3]],.2,o)}
+ else if(n==='vague'){boum(t,120,34,.9,1,o);nz(t,5.2,{c:'r',f:380,cx:[[.25,1900],[.6,1100],[1,300]],q:.45,v:1,a:.5,out:o});nz(t+.1,4.6,{f:4200,cx:[[.3,7000],[1,1800]],q:.4,v:.3,a:.9,out:o});nz(t,5,{c:'m',f:120,f2:60,q:.6,v:1.6,a:.7,out:o})}
+ else if(n==='flot'){nz(t,2.6,{c:'r',f:700,cx:[[.4,1500],[1,520]],q:.5,v:.42,a:.8,out:o});nz(t,2.6,{f:4600,q:.4,v:.08,a:.9,out:o});grains(t,2.3,11,q=>{const f=rr(300,820);osc(q,f,rr(.05,.1),{f2:f*rr(1.6,2.3),v:rr(.03,.1),a:.004,out:o})})}
+ else if(n==='dessous'){nz(t,1.1,{c:'m',f:300,f2:120,q:.8,v:1.5,a:.03,out:o});grains(t+.05,1,18,(q,k)=>{const f=rr(180,520);osc(q,f,rr(.06,.12),{f2:f*rr(1.8,2.8),v:rr(.08,.22)*(1-k*.5),a:.005,out:o})})}
+ else if(n==='etoile'){const f=rr(172,178);osc(t,f,2.7,{ty:'triangle',v:.09,a:.6,ten:1,r:.8,vib:[5,.004],out:o});osc(t,f*2.997,2.7,{v:.03,a:.8,ten:1,r:.8,out:o});osc(t,46,2.7,{v:.26,a:.6,ten:1,r:.8,sat:1,lp:200,out:o});nz(t,2.7,{f:5200,q:9,v:.05,a:.8,out:o})}
+ else if(n==='phare'){nz(t,.7,{c:'r',f:500,cx:[[.4,4200],[1,600]],q:1.4,v:.5,a:.28,out:o});osc(t,2350,.6,{f2:1180,v:.05,a:.2,out:o});boum(t+.22,74,36,.4,.6,o)}
+ else if(n==='trou'){osc(t,31,2.8,{f2:27,ty:'sawtooth',v:.32,a:.7,ten:1,r:.8,sat:1,lp:150,out:o});osc(t,62.4,2.8,{f2:54,v:.24,a:.7,ten:1,r:.8,vib:[3,.02],out:o});nz(t,2.8,{c:'r',f:900,f2:210,q:2.6,v:.3,a:1.1,am:[3.5,.5],out:o})}
+ else if(n==='avale'){nz(t,1.6,{c:'r',f:260,f2:6200,q:1.5,v:.8,a:1.45,out:o});osc(t,42,1.6,{ty:'sawtooth',f2:340,v:.22,a:1.4,sat:1,lp:900,out:o})}
+ else if(n==='fin'){boum(t,150,28,1.4,1.1,o);nz(t,.06,{ty:'highpass',f:3000,q:.5,v:.7,out:o});nz(t,2.6,{c:'m',f:300,f2:60,q:.5,v:1.6,out:o});[1046,1318,1568,2093,2637].forEach((f,i)=>cloche(t+.35+i*.09,f,1.6,.09,o))}}
 /* la rareté s’entend tout de suite */
 function presage(r,at=0){if(!pret(30))return;const t=maint()+at,o=sortie({rev:.2,gr:.35+r*.08,vie:6});
  if(r===1){bois1(t,523,.3,o,.4);bois1(t+.09,784,.3,o,.5)}
@@ -355,7 +369,7 @@ const GB={
  escalier(){const t=maint();for(let i=0;i<4;i++)osc(t+i*.08,500-i*80,.06,{ty:'square',v:.16,out:BUS.gb})}
 };
 const gb=(n,...a)=>{if(pret(0)&&GB[n])GB[n](...a)};
-return{branche,lieu,voix,croque,coquille,eclosion,evolue,touche,frotte,ui,antre,surgit,presage,theme,coupeTheme,pack:PACK,carte:CARTE,pouvoir,foule:foule1,ambiance,parc,vit,silence,gb,timbre,matD,mat:m=>matD(m),el:e=>ELB[e],get pret(){return pret(0)},get n(){return nb},UI,CP,ELB,PLV,
+return{branche,ciel,lieu,voix,croque,coquille,eclosion,evolue,touche,frotte,ui,antre,surgit,presage,theme,coupeTheme,pack:PACK,carte:CARTE,pouvoir,foule:foule1,ambiance,parc,vit,silence,gb,timbre,matD,mat:m=>matD(m),el:e=>ELB[e],get pret(){return pret(0)},get n(){return nb},UI,CP,ELB,PLV,
  /* note simple, adoucie, pour les petits riens */
  note(f,d,ty,to=f,v=.13,at=0){if(!pret(0))return;const t=maint()+at,b=typeof mode!=='undefined'&&mode==='monde',o=b?BUS.gb:sortie({bus:'ui',rev:.16,vie:d+1});osc(t,f,d,{ty:ty==='sawtooth'||ty==='square'?b?'square':'triangle':ty,f2:to,v:v*(b?1.4:1.8),a:b?.002:.005,out:o});if(!b&&d<.14)corps(t,f*2.9,[[1,.03,1]],v*.5,o)}}
 })();
