@@ -38,10 +38,18 @@ const sujetDe=(l,m,x)=>{const a=Object.keys(SUJ).filter(s=>SUJ[s][2]===l&&SUJ[s]
   const ourlet=(h,r,S,cc)=>{const b=p.length/3;for(let i=0;i<=M;i++){const u=i/M*2-1,w=haut(u),y0=(h>0?.44:-.6)*w*1.03+pli(u),R=r*(.25+.75*Math.pow(Math.max(0,1-u*u),.6))*(h>0?1+.25*u:1);for(let j=0;j<=S;j++){const a=j/S*3.1416,ny=-Math.cos(a)*h,nz=Math.sin(a),y=y0+(ny+h*.55)*R;p.push(u*1.05,y,fond(u,y0)+nz*R*.95-.015);const s=cc(j/S);c.push(s,s,s)}}for(let i=0;i<M;i++)for(let j=0;j<S;j++){const a=b+i*(S+1)+j;id.push(a,a+S+1,a+1,a+1,a+S+1,a+S+2)}};
   ourlet(1,.135,5,t=>t<.25?.12:.42+.95*Math.sin(Math.min(1,t*1.15)*2.2)*.8);ourlet(-1,.07,3,t=>t<.2?.2:.75);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(id);return g})(),
+ /* l’œil tendre : grand, rond, un blanc clair et presque pas de cerne */
+ HD=.92,BD=.86,fd=(u,y)=>Math.sqrt(Math.max(.04,1.5-u*u*.8-y*y*.62))-1.12,hd=u=>Math.sqrt(Math.max(0,1-u*u)),
+ oeilD=(()=>{const M=18,N=8,p=[],uv=[],id=[];for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){const u=-Math.cos(i/M*Math.PI),v=j/N*2-1,y=(v>0?v*HD:v*BD)*hd(u);p.push(u*.92,y,fd(u,y));uv.push((u+1)/2,(v*hd(u)+1)/2)}for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j;id.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals();return g})(),
+ cadreD=(()=>{const M=18,p=[],c=[],id=[],nappe=(N,k,dz,col)=>{const b=p.length/3;for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){const u=-Math.cos(i/M*Math.PI),v=j/N*2-1,y=(v>0?v*HD:v*BD)*hd(u);p.push(u*.92*k,y*k,fd(u,y)+dz);const s=col(v);c.push(s,s,s)}for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=b+i*(N+1)+j;id.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}};
+  nappe(2,1.055,-.045,()=>.1);nappe(4,1,-.02,v=>v<-.5?.5:.75+.3*v);
+  /* une paupière ronde et fine, posée sur le haut */
+  const S=4,b=p.length/3;for(let i=0;i<=M;i++){const u=-Math.cos(i/M*Math.PI),y0=HD*hd(u),R=.13*(.3+.7*hd(u));for(let j=0;j<=S;j++){const a=j/S*3.1416,l=Math.hypot(u*.92,y0)||1,e=-Math.cos(a)*R*.8+R*.35;p.push(u*.92*(1+e/l),y0*(1+e/l),fd(u,y0)+Math.sin(a)*R-.02);const s=j<1?.15:.7+.45*Math.sin(j/S*2.2);c.push(s,s,s)}}for(let i=0;i<M;i++)for(let j=0;j<S;j++){const a=b+i*(S+1)+j;id.push(a,a+S+1,a+1,a+1,a+S+1,a+S+2)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(id);return g})(),
  TY={v:0,p:1,f:2,b:3},
  regM=(e,g,sph)=>{const m=new T.MeshBasicMaterial({color:'#ffffff',side:sph?T.FrontSide:T.DoubleSide,toneMapped:false}),a={},b={};new T.Color(e.c1).getHSL(a);new T.Color(e.c2||e.c1).getHSL(b);
   const t=TY[e.st]??0,vif=lin('#'+new T.Color().setHSL(a.h,a.s<.12?a.s:Math.max(.75,a.s),cl(a.l,.42,.66)).getHexString()),clair=lin('#'+new T.Color().setHSL((a.h+.035)%1,a.s<.12?a.s:.95,cl(a.l+.26,.7,.86)).getHexString()),nuit=lin('#'+new T.Color().setHSL((a.h+.97)%1,Math.min(.8,a.s),.085).getHexString());
-  const U={yG:{value:new T.Vector2()},yA:{value:vif},yB:{value:clair},yN:{value:nuit},yT:{value:new T.Vector4(t,g,sph?1:0,sph?.66:.5)}};m.userData.Y=U;m.extensions={derivatives:true};
+  const U={yG:{value:new T.Vector2()},yA:{value:vif},yB:{value:clair},yN:{value:nuit},yT:{value:new T.Vector4(t,g,sph?1:e.dx===1?-1:0,sph?.66:e.dx===1?.66:.5)}};m.userData.Y=U;m.extensions={derivatives:true};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 yO,yU;varying vec3 yV;uniform vec4 yT;').replace('#include <project_vertex>','#include <project_vertex>\nyO=yT.z>.5?position.xy:position.xy*vec2(1.06,.8);yU=yT.z>.5?position.xy*.5+.5:uv;yV=vec3(dot(-mvPosition.xyz,normalize(modelViewMatrix[0].xyz)),dot(-mvPosition.xyz,normalize(modelViewMatrix[1].xyz)),dot(-mvPosition.xyz,normalize(modelViewMatrix[2].xyz)));');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 yO,yU;varying vec3 yV;uniform vec2 yG;uniform vec3 yA,yB,yN;uniform vec4 yT;float yS(float d){float w=fwidth(d)*.8+1e-4;return 1.-smoothstep(-w,w,d);}').replace('#include <color_fragment>',`#include <color_fragment>
@@ -50,13 +58,13 @@ const sujetDe=(l,m,x)=>{const a=Object.keys(SUJ).filter(s=>SUJ[s][2]===l&&SUJ[s]
     vec3 ir=mix(yB,yA,smoothstep(.2,.78,r));ir*=.72+.56*fb;ir=mix(ir,yA*.42,smoothstep(.72,.97,r)*.85);
     /* la lumière traverse l’iris et ressort en bas */
     ir+=yB*.7*smoothstep(.1,.95,-qi.y/R+.12)*(1.-smoothstep(.62,.95,r));
-    vec3 c=mix(mix(yN*1.6,yA*.3,t>2.5?.75:.35),ir,yS(r-1.));
-    float pu;vec2 z=(q-pr*R*.3)/R;if(t<.5)pu=length(z)-.4;else if(t<1.5)pu=length(z)-.66;else if(t<2.5){pu=(length(vec2(abs(z.x)+.62,z.y*.9))-.8);}else{pu=(length(vec2(abs(z.x)+.95,z.y*1.05))-1.06);}
+    vec3 c=mix(yT.z<-.5?vec3(.93,.92,.9):mix(yN*1.6,yA*.3,t>2.5?.75:.35),ir,yS(r-1.));
+    float pu;vec2 z=(q-pr*R*.3)/R;if(t<.5)pu=length(z)-(yT.z<-.5?.55:.4);else if(t<1.5)pu=length(z)-.66;else if(t<2.5){pu=(length(vec2(abs(z.x)+.62,z.y*.9))-.8);}else{pu=(length(vec2(abs(z.x)+.95,z.y*1.05))-1.06);}
     float P=yS(pu);c=mix(c,yN*(t>2.5?1.6:.35),P);if(t>2.5){c+=yB*.5*exp(-length(z)*2.6)*(1.-P);c=mix(c,c*1.25+yA*.12,1.-P);}else c+=yA*.35*(1.-P)*smoothstep(.16,.0,pu);
     /* l’ombre de la paupière, puis le bord humide */
-    float h=yU.y;c*=mix(1.,t>2.5?.55:.3,smoothstep(.6,1.,h));c*=mix(1.,.6,smoothstep(.14,.0,h));c*=mix(1.,.55,smoothstep(.36,.5,abs(yU.x-.5)));
+    float h=yU.y;if(yT.z<-.5)c*=mix(1.,.62,smoothstep(.62,1.,h));else{c*=mix(1.,t>2.5?.55:.3,smoothstep(.6,1.,h));c*=mix(1.,.6,smoothstep(.14,.0,h));c*=mix(1.,.55,smoothstep(.36,.5,abs(yU.x-.5)));}
     /* les reflets glissent sur la cornée, devant tout le reste */
-    vec2 k=yO-c0+pr*R*.1-vec2(-yT.y*.33,.34)*R*(t>.5&&t<1.5?1.05:1.);k.x*=1.12;float s1=length(k)-R*(t>.5&&t<1.5?.27:t>2.5?.13:.2),s2=length(yO-c0+pr*R*.06-vec2(yT.y*.34,-.4)*R)-R*.085;
+    vec2 k=yO-c0+pr*R*.1-vec2(-yT.y*.33,.34)*R*(t>.5&&t<1.5?1.05:1.);k.x*=1.12;float s1=length(k)-R*(t>.5&&t<1.5?.27:t>2.5?.13:yT.z<-.5?.27:.2),s2=length(yO-c0+pr*R*.06-vec2(yT.y*.34,-.4)*R)-R*.085;
     float nz=yV.z/length(yV);c+=mix(yB,vec3(.6,.75,1.),.6)*.35*pow(1.-clamp(nz,0.,1.),2.5);c=mix(c,vec3(1.),yS(s1)*.97);c=mix(c,vec3(1.),yS(s2)*(t>2.5?.35:.6));diffuseColor.rgb=c;}`)};
   m.customProgramCacheKey=()=>'oeil3';return m},
  LIM={},lidM=c=>{const f=v=>1-Math.exp(-Math.max(.02,v)*1.9),k=[c.r,c.g,c.b].map(v=>Math.round(f(v)*60)/60),id=k.join();return LIM[id]=LIM[id]||new T.MeshBasicMaterial({color:new T.Color(...k),vertexColors:true,side:T.DoubleSide,toneMapped:false})},
@@ -74,8 +82,8 @@ const sujetDe=(l,m,x)=>{const a=Object.keys(SUJ).filter(s=>SUJ[s][2]===l&&SUJ[s]
   for(const e of q.extra){if(e.aur!=null||e.halo||e.nap||e.wing)continue;const c=e.one||e.solo?1:2;if(!e.st){n+=c*(1);continue}for(let i=0;i<c;i++){const l=u.lids[n++];if(!l)continue;
    if(l.userData.am){const G=l.parent,old=l.userData.am,cer=G.children[1],s=e.solo?0:i?-1:1,gg=e.gs||s||Math.sign(e.p[0])||1,P=pose(q,e),bp=q.bn.find(z=>z.n===(e.bone||'head')).p;
     G.position.set((s?P.p[0]*s:P.p[0])-bp[0],P.p[1]-bp[1],P.p[2]-bp[2]);G.rotation.set(P.rx,P.ry*(e.solo?1:s),G.rotation.z,'YXZ');
-    const m=new T.Mesh(oeilG,regM(e,gg,0)),z=.03+(e.av||0),pu=new T.Object3D(),Y=m.material.userData.Y;m.position.z=z;m.onBeforeRender=()=>{Y.yG.value.set(pu.rotation.y*.75*gg,-pu.rotation.x*.7)};
-    old.material.dispose();G.remove(old);cer.geometry=cadreG;cer.material=lidM(e.lc&&!e.cav?e.lc:lin(e.lid||'#1a1014'));cer.position.set(0,0,z);cer.scale.set(1,1,1);G.children.unshift(pu);pu.parent=G;G.add(m);l.userData.am=m}
+    const te=e.dx===1,m=new T.Mesh(te?oeilD:oeilG,regM(e,gg,0)),z=.03+(e.av||0)+(te&&e.cav?.2:0),pu=new T.Object3D(),Y=m.material.userData.Y;m.position.z=z;m.onBeforeRender=()=>{Y.yG.value.set(pu.rotation.y*.75*gg,-pu.rotation.x*.7)};
+    old.material.dispose();G.remove(old);cer.geometry=te?cadreD:cadreG;cer.material=lidM(e.lc&&!e.cav?e.lc:lin(e.lid||'#1a1014'));cer.position.set(0,0,z);cer.scale.set(1,1,1);if(te)G.scale.set(G.scale.x*.88,Math.abs(G.scale.x)*.92,G.scale.z*.9);G.children.unshift(pu);pu.parent=G;G.add(m);l.userData.am=m}
    else if(l.parent&&l.parent.parent){const G=l.parent.parent,m=G.children[1];if(m&&m.isMesh&&m.material.map){m.material.dispose();m.material=regM(e,e.gs||1,1)}}}}
   return g}}
 
@@ -90,4 +98,4 @@ const sujetDe=(l,m,x)=>{const a=Object.keys(SUJ).filter(s=>SUJ[s][2]===l&&SUJ[s]
  CR.make=function(k,st=0,o={}){const g=av(k,st,o),u=g.userData,q=CR.cache[k+st+(o.lo===2?(CR.pres(k,st)?'':'l'):o.lo?'l':'')];if(!q||!u.wings.length)return g;let n=0;for(const e of q.extra){if(!e.wing||e.aur!=null)continue;const w=u.wings[n++];if(!w||!e.os)continue;const m=new T.Mesh(osG(e,st),osM(e.os));m.castShadow=false;w.add(m)}return g}}
 
 /* les sculptures gardées sur l’appareil portent la marque de l’atelier : une ancienne forme est resculptée, jamais montrée */
-{const MARQUE='formes2',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}
+{const MARQUE='formes3',D=CR.DEPOT;let lit,met;Object.defineProperty(D,'lit',{configurable:true,enumerable:true,get:()=>lit,set:f=>{lit=id=>f(id).then(v=>v&&v.mq===MARQUE?v:null)}});Object.defineProperty(D,'met',{configurable:true,enumerable:true,get:()=>met,set:f=>{met=(k,st,g)=>f(k,st,()=>({...g(),mq:MARQUE}))}})}
