@@ -79,16 +79,17 @@ else if(m==8.){float g=texture2D(tM,q*.23).g;a*=.95+.07*g+.05*texture2D(tM,q*.07
 else if(m==9.){float g=texture2D(tM,q*.09).r;a*=.8+.36*g;h=texture2D(tM,vec2(q.x*.02,q.y*.09)).b*.2;hk=.7*pr;ro=.36;tr=.75;}
 else if(m==10.){float g=texture2D(tM,q*.17).r,k=texture2D(tM,q*.36+.2).r,s=texture2D(tM,q*.11).a;a*=.68+.42*g+.22*k+.25*s*pr;h=(g*.7+k*.3)*.3;hk=pr*.6;ro=.34+.3*g;}
 else if(m==12.){float l=6.4;vec2 t=q/l,c=floor(t),f=fract(t);f=min(f,1.-f)*l;float e=min(f.x,f.y),j=smoothstep(.07,.13+px,e),id=h1(c);a*=.9+.14*id+.08*(texture2D(tM,q*.03).r-.5);a=mix(vec3(lu(a)*.62),a,j);h=smoothstep(.05,.3,e)*.16;hk=.8*(1.-smoothstep(.05,.4,px));ro=mix(.85,.09,j);}
-else if(m==14.){
+else if(m==14.||m==27.){
 #ifdef SOL
 float g=texture2D(tM,q*.1).r,k=texture2D(tM,q*.35).r,z=texture2D(tM,q*.013).r;a*=(.42+.4*g+.2*k)*(.72+.56*z);a=mix(a,a*vec3(1.5,1.12,.6),smoothstep(.5,.8,texture2D(tM,q*.021+.4).r)*.6);h=g*.4;hk=.3*pr;ro=.85;sp=.3;
 #else
-vec3 w=(texture2D(tM,vQ.xz*.043).rgb-.5)*3.2+(texture2D(tM,vQ.xy*.031+.3).rgb-.5)*2.6,c1=floor(vQ*.62+w),c2=floor(vQ*1.7+w*2.3);float g=fract(sin(dot(c1,vec3(12.9,78.2,37.7)))*43758.5),k=fract(sin(dot(c2,vec3(39.3,11.1,83.1)))*24634.6),z=1.-smoothstep(.25,1.1,px);a*=mix(.8,.42+.85*k,z)*mix(.85,.62+.62*g,1.-smoothstep(.8,3.5,px));a=mix(a,a*vec3(1.35,1.18,.5),g*g*.7);vec3 e=fract(c2*.3183+k*7.)-.5;n=normalize(n+e*1.25*z+(fract(c1*.271+g*3.)-.5)*.7);ro=.52;tr=.6;sp=.6;
+float fe=m==27.?4.6:1.;vec3 vq=vQ*fe,w=(texture2D(tM,vq.xz*.043).rgb-.5)*3.2+(texture2D(tM,vq.xy*.031+.3).rgb-.5)*2.6,c1=floor(vq*.62+w),c2=floor(vq*1.7+w*2.3);float g=fract(sin(dot(c1,vec3(12.9,78.2,37.7)))*43758.5),k=fract(sin(dot(c2,vec3(39.3,11.1,83.1)))*24634.6),z=1.-smoothstep(.25,1.1,px);a*=mix(.8,.42+.85*k,z)*mix(.85,.62+.62*g,1.-smoothstep(.8,3.5,px));a=mix(a,a*vec3(1.35,1.18,.5),g*g*.7);vec3 e=fract(c2*.3183+k*7.)-.5;n=normalize(n+e*1.25*z+(fract(c1*.271+g*3.)-.5)*.7);ro=.52;tr=.6;sp=.6;
 #endif
 }
 else if(m==15.){float g=texture2D(tM,q*.19).r,k=texture2D(tM,q*.045).r;a*=.93+.09*g+.05*k;h=g*.16;hk=.7*pr;ro=.92;sp=.35;}
 else if(m==16.){vec2 t=q*6.3+(texture2D(tM,q*.07).rg-.5)*1.6;t.x+=mod(floor(t.y),2.)*.5;vec2 f=fract(t)-.5;float id=h1(floor(t)),w=1.-dot(f,f)*2.2,z=1.-smoothstep(.03,.14,px),g=texture2D(tM,q*.3).g;a*=mix(.94,(.7+.34*w)*(.88+.22*id),z)*(.9+.2*texture2D(tM,q*.04).r);h=(w*.1+g*.08)*z;hk=.8;ro=.96;sh=.55;sp=.2;}
 else if(m==17.){vec2 l=vec2(6.2,2.1);float r=floor(q.y/l.y);vec2 t=vec2(q.x/l.x+mod(r,2.)*.5,q.y/l.y),f=min(fract(t),1.-fract(t))*l;float e=min(f.x,f.y),j=smoothstep(.12,.2+px,e),id=h1(floor(t)),g=texture2D(tM,q*.13).r;a*=(.72+.4*id)*(.7+.5*g);a=mix(vec3(.5,.47,.43)*(.7+.4*g),a,j);h=j*.3+g*.25;hk=.7*pr;ro=.9;}
+else if(m==26.){float r=floor(q.y/.78);vec2 t=vec2(q.x/.66+mod(r,2.)*.5,q.y/.78),f=fract(t);float id=h1(floor(t)),z=1.-smoothstep(.07,.27,px),b=sin(f.x*3.1416);a*=mix(.92,(.74+.34*id)*(.66+.4*smoothstep(0.,.3,f.y))*(.72+.34*b),z);h=(b*.14+(1.-f.y)*.1)*z;hk=.7;ro=.8;sp=.4;}
 else if(m==18.||m==19.||m==23.){float g=texture2D(tM,q*.09).r,k=texture2D(tM,q*.41).r,s=texture2D(tM,q*.23).a;a*=m==23.?.84+.2*g+.08*k:m==19.?.8+.26*g+.22*(k-.4)*pr:.55+.6*g+.35*k;if(m==19.)a+=pow(s,5.)*.5*pr;h=(g*.6+k*.4)*(m==23.?.15:.5);hk=(m==19.?.42:.7)*pr;ro=.94;sp=.3;}
 else if(m==25.){float g=texture2D(tM,q*.06).r,k=texture2D(tM,q*.31).r,s=texture2D(tM,q*.47).a;a*=.86+.16*g+.08*k;a=mix(a,a*vec3(.86,.94,1.12),.5*(1.-g));h=g*.5+k*.14*pr;hk=.55;ro=.8;sp=.5;sh=.25;if(dot(n,uLd)>0.)a+=pow(s,7.)*3.*pr*step(.6,fract(dot(floor(q*3.),vec2(.37,.71))+dot(V,vec3(3.1,2.7,1.9))));}
 else if(m==21.){float g=texture2D(tM,vec2(q.x*.009,q.y*.045)).b,k=texture2D(tM,vec2(q.x*.03,q.y*.05)).r,z=texture2D(tM,q*.2).r;float e=smoothstep(.28,.62,g*.7+k*.3);a*=.36+.85*e+.25*(z-.5)*pr;h=e*.8+z*.2;hk=.9*pr;ro=.95;sp=.2;}
@@ -134,7 +135,7 @@ function mqCoque(A,p){const w=p.w,d=p.d,h=p.h,x0=-w/2,z0=-d/2,cm=(A.mural=64,mqC
 const mqNuit=()=>{const h=new Date();const t=h.getHours()+h.getMinutes()/60;return t>=20||t<6.5?0:t<8?(t-6.5)/1.5:t>18?(20-t)/2:1};
 /* un lieu qui rate, ou qu’on quitte pendant qu’il se construit, rend tout ce qu’il avait déjà pris */
 async function mqFait(p,dit){const l=[];try{return await mqBatit(p,dit,l)}catch(x){for(const o of l)try{o.dispose()}catch(e){}throw x}}
-async function mqBatit(p,dit,pris){const r=miHz(p.id+'q'),A=mqAtelier(r),tm=[performance.now()],M={id:p.id,mq:p,g:new THREE.Group(),je:pris,cx:p.cx||[],th:0,y0:0,HE:p.deh?34:Math.min(44,p.h*.6),deh:!!p.deh,c:1.4,x0:-p.w/2,x1:p.w/2,z0:-p.d/2,z1:p.d/2,pla:p.deh?null:p.h,so:p.so,sol0:-1.5},je=o=>{M.je.push(o);return o};M.lar=p.w;M.lon=p.d;M.hau=M.pla||120;M.R=new THREE.Matrix3();M.E=V(0,M.HE,0);
+async function mqBatit(p,dit,pris){const r=miHz(p.id+'q'),A=mqAtelier(r),tm=[performance.now()],M={id:p.id,mq:p,g:new THREE.Group(),je:pris,cx:p.cx||[],th:0,y0:0,HE:p.deh?34:Math.min(44,p.h*.6),deh:!!p.deh,c:p.c||1.4,x0:-p.w/2,x1:p.w/2,z0:-p.d/2,z1:p.d/2,pla:p.deh?null:p.h,so:p.so,sol0:-1.5},je=o=>{M.je.push(o);return o};M.lar=p.w;M.lon=p.d;M.hau=M.pla||120;M.R=new THREE.Matrix3();M.E=V(0,M.HE,0);
  const jo=p.jo??mqNuit();M.jo=jo;const ls=[];const w0=A.pose;const it=(k,x,z,ry=0,o={})=>{A.pose(x,z,ry,o.Y||0);A.mural=/^(cadre|horloge|radiateur|prise)$/.test(k)?64:0;const n=A.ca.length,s=A.sol.length;MQO[k](A,o);for(let i=n;i<A.ca.length;i++)A.ca[i].k=k;ls.push([k,x,z,s,A.sol.length,o])};
  if(!p.deh)mqCoque(A,p);p.pose(A,it,r,p);A.pose(0,0,0);A.mural=0;M.items=ls;M.brut=A;tm.push(performance.now());if(dit)dit(.25);await pcSouffle();
  /* ---------- ce qui arrête les pas ---------- */

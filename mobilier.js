@@ -1,7 +1,7 @@
 /* ================ la maquette, 1 : l’atelier ================
    chaque meuble est fabriqué en vrai volume, à l’échelle : 28 unités par mètre. Le joueur mesure cinq centimètres.
    un meuble donne trois choses : ses formes, ce qui arrête les pas, et ses cachettes, avec la pièce qui s’ouvre. */
-const MQM={peint:0,bois:1,tissu:2,velours:3,cuir:4,metal:5,email:6,verre:7,papier:8,feuille:9,pierre:10,lum:11,carreau:12,parquet:13,herbe:14,crepi:15,tapis:16,brique:17,terre:18,sable:19,vue:20,ecorce:21,moquette:22,beton:23,osier:24,neige:25};
+const MQM={peint:0,bois:1,tissu:2,velours:3,cuir:4,metal:5,email:6,verre:7,papier:8,feuille:9,pierre:10,lum:11,carreau:12,parquet:13,herbe:14,crepi:15,tapis:16,brique:17,terre:18,sable:19,vue:20,ecorce:21,moquette:22,beton:23,osier:24,neige:25,tuile:26,feuillu:27};
 const mqC=c=>{if(Array.isArray(c))return c;const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]},mqT=(c,k,q=0)=>mqC(c).map(v=>clamp(Math.round(v*k+q),0,255)),mqMx=(a,b,k)=>{a=mqC(a);b=mqC(b);return a.map((v,i)=>Math.round(v+(b[i]-v)*k))};
 const mqBr=(x,y,z=0)=>{const h=(i,j,k)=>{const q=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return q-Math.floor(q)},i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),f=x-i,g=y-j,e=z-k,u=f*f*(3-2*f),v=g*g*(3-2*g),w=e*e*(3-2*e),l=(a,b,t)=>a+(b-a)*t;return l(l(l(h(i,j,k),h(i+1,j,k),u),l(h(i,j+1,k),h(i+1,j+1,k),u),v),l(l(h(i,j,k+1),h(i+1,j,k+1),u),l(h(i,j+1,k+1),h(i+1,j+1,k+1),u),v),w)*2-1};
 /* ---------- l’établi ---------- */
