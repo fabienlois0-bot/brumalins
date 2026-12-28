@@ -48,7 +48,7 @@ function jnPerdu(){if(jnPp)return;jnPp=1;const n=Date.now();
  let l=[n,n,n];try{l=JSON.parse(sessionStorage.getItem('perdus')||'[]').filter(t=>n-t<12e4);l.push(n);sessionStorage.setItem('perdus',JSON.stringify(l))}catch(e){}
  /* les combats dessinés à plat n’ont pas besoin de la 3D : on les laisse finir */
  const plat=()=>{try{return!!DIR||mode==='monde'&&!!MONDE.jeu().D}catch(e){return false}};
- const go=()=>{if(plat())return setTimeout(go,500);jnPp=2;try{sessionStorage.setItem('reprend',(mode==='hunt'||mode==='monde'?mode:'')+'|'+Date.now())}catch(e){}jnGarde();jnEcrit();if(l.length>2)return jnEcran(1);jnEcran(0);
+ const go=()=>{if(plat()){try{if(self.liPlat)liPlat()}catch(e){}return setTimeout(go,500)}jnPp=2;try{sessionStorage.setItem('reprend',(mode==='hunt'||mode==='monde'?mode:'')+'|'+Date.now())}catch(e){}jnGarde();jnEcrit();if(l.length>2)return jnEcran(1);jnEcran(0);
   const re=()=>{setTimeout(()=>location.reload(),350);setTimeout(()=>jnEcran(1),6e3)};if(!document.hidden)return re();const h=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',h);re()};document.addEventListener('visibilitychange',h)};go()}
 /* on revient où l’on était ; et si le jeu n’a pas pu démarrer du tout, un bouton plutôt qu’un écran noir */
 addEventListener('load',()=>{const vit=()=>window.PRET===1&&window.last>0;if(!vit())return setTimeout(()=>vit()||jnEcran(1),1200);try{const[k,t]=(sessionStorage.getItem('reprend')||'').split('|');sessionStorage.removeItem('reprend');if(k&&Date.now()-t<6e4&&S.mon.length){if(!$('pop').hidden)ferme();k==='monde'?MONDE.ouvre():chasse()}}catch(e){}});
