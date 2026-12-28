@@ -10,7 +10,7 @@ const miVX='varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.x
 /* les six faces, dans l’ordre de la carte graphique */
 const MIF=[[[1,0,0],[0,0,-1],[0,-1,0]],[[-1,0,0],[0,0,1],[0,-1,0]],[[0,1,0],[1,0,0],[0,0,1]],[[0,-1,0],[1,0,0],[0,0,-1]],[[0,0,1],[1,0,0],[0,-1,0]],[[0,0,-1],[-1,0,0],[0,-1,0]]];
 /* ---------- toutes les photos sur une seule boule ---------- */
-async function miBoule(s,dit){const mx=ren.capabilities.maxCubemapSize,z=window.MIZ||(S.mie>1?1024:1536),rt=new THREE.WebGLCubeRenderTarget(z,{format:THREE.RGBAFormat,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,anisotropy:Math.min(8,ren.capabilities.getMaxAnisotropy()),depthBuffer:false,stencilBuffer:false});rt.texture.generateMipmaps=false;
+async function miBoule(s,dit){const mx=ren.capabilities.maxCubemapSize,z=window.MIZ||(LEGER>1?768:LEGER||S.mie>1?1024:1536),rt=new THREE.WebGLCubeRenderTarget(z,{format:THREE.RGBAFormat,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,anisotropy:Math.min(8,ren.capabilities.getMaxAnisotropy()),depthBuffer:false,stencilBuffer:false});rt.texture.generateMipmaps=false;
  const f3=(m,i)=>{const F=MIF[i];m.uniforms.uF.value.set(...F[0]);m.uniforms.uS.value.set(...F[1]);m.uniforms.uV.value.set(...F[2])},U=()=>({uF:{value:V(0,0,0)},uS:{value:V(0,0,0)},uV:{value:V(0,0,0)}}),GL='uniform vec3 uF,uS,uV;';
  /* le fond flou d’abord : là où rien n’a été filmé */
  const fd=new THREE.DataTexture(new Uint8Array(s.co.ck),180,90,THREE.RGBAFormat);fd.magFilter=fd.minFilter=THREE.LinearFilter;fd.wrapS=THREE.RepeatWrapping;fd.needsUpdate=true;

@@ -26,12 +26,32 @@ const lacheC=(...l)=>{for(const c of l)if(c&&c.getContext&&c.width){c.width=c.he
  LEGER=jnD.l;jnD.o={t0:Date.now(),t:Date.now(),e:'ouverture',v:document.hidden?0:1};jnEcrit()}
 /* ---------- veille : une fois par seconde, presque rien ---------- */
 {const o=jnD.o,vu=v=>{o.v=v;o.b=0;o.t=Date.now();o.e=jnE();jnEcrit()};let n=0;
- setInterval(()=>{if(document.hidden)return;const e=jnE();n++;if(e!==o.e){const a=o.e.split(' ')[0]!==e.split(' ')[0];o.e=e;o.t=Date.now();if(a)jnNote('écran');else jnBientot()}if(n%20===5){o.m=jnMem();o.t=Date.now();jnD.m.push(jnH()+' '+e+' · '+o.m);jnD.m=jnD.m.slice(-8);jnBientot()}},1000);
- addEventListener('pagehide',()=>vu(0));addEventListener('pageshow',()=>vu(document.hidden?0:1));document.addEventListener('visibilitychange',()=>vu(document.hidden?0:1));
+ setInterval(()=>{if(document.hidden)return;try{if(ren.getContext().isContextLost())jnPerdu()}catch(e){}const e=jnE();n++;if(e!==o.e){const a=o.e.split(' ')[0]!==e.split(' ')[0];o.e=e;o.t=Date.now();if(a)jnNote('écran');else jnBientot()}if(n%20===5){o.m=jnMem();o.t=Date.now();jnD.m.push(jnH()+' '+e+' · '+o.m);jnD.m=jnD.m.slice(-8);jnBientot()}},1000);
+ let parti=0;addEventListener('pagehide',()=>{parti=1;vu(0)});addEventListener('pageshow',()=>{parti=0;vu(document.hidden?0:1)});document.addEventListener('visibilitychange',()=>parti||vu(document.hidden?0:1));
  /* quitter l’app depuis le sélecteur n’est pas un plantage */
  addEventListener('blur',()=>{o.b=1;jnEcrit()});addEventListener('focus',()=>{o.b=0;jnBientot()});addEventListener('pointerdown',()=>{if(o.b){o.b=0;jnBientot()}},{passive:true,capture:true});
  addEventListener('error',e=>{if(e.target&&e.target!==window&&(e.target.src||e.target.href))return jnNote('fichier absent '+String(e.target.src||e.target.href).split('/').pop().slice(0,60));jnNote('ERREUR '+(e.error?jnP(e.error):(e.message||'?')+' < '+String(e.filename||'').split('/').pop()+':'+(e.lineno||0)))},true);
  addEventListener('unhandledrejection',e=>jnNote('PROMESSE '+jnP(e.reason)))}
+/* ---------- l’image 3D s’est perdue ----------
+   jamais d’écran figé : la partie est écrite, la page repart un cran plus légère et revient où l’on était.
+   Si ça recommence trois fois en deux minutes, ou si la page ne repart pas, un seul bouton : Reprendre. */
+let jnPp=0,jnVu=document.hidden?0:-1e9;document.addEventListener('visibilitychange',()=>{jnVu=Date.now()});
+/* la mémoire du téléphone est pleine : la partie passe avant le journal */
+function jnGarde(){const ok=()=>{try{save();return JSON.parse(localStorage.getItem('brumalins')).p===S.p}catch(e){return false}};if(ok())return true;for(const k of['brt',JN])try{localStorage.removeItem(k)}catch(e){}return ok()}
+function jnEcran(bouton){let d=document.getElementById('jnV');if(!d){d=document.createElement('div');d.id='jnV';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;background:#0d1838;color:#fff;font:700 30px/1.1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.03em;text-align:center;touch-action:manipulation';(document.body||document.documentElement).appendChild(d)}if(!bouton||d.firstChild)return;
+ d.innerHTML='<b>Petite pause</b><small style="margin:12px 0 30px;font-size:17px;font-weight:500;letter-spacing:-.01em;opacity:.72">Ta partie est gardée.</small><button style="min-width:220px;height:60px;border:0;border-radius:999px;background:#fff;color:#1c1c1e;font:inherit;font-size:21px;letter-spacing:-.02em">Reprendre</button>';d.lastChild.onclick=()=>{d.lastChild.disabled=true;try{sessionStorage.removeItem('perdus')}catch(e){}if(typeof S!=='undefined'&&S)jnGarde();location.reload()}}
+function jnPerdu(){if(jnPp)return;jnPp=1;const n=Date.now();
+ /* perdue pendant que le jeu était caché : c’est iOS qui a repris la place, le jeu n’y est pour rien */
+ const cache=document.hidden||n-jnVu<4e3;if(!cache){jnD.l=Math.min(2,jnD.l+1);jnD.n=0}jnNote('IMAGE PERDUE'+(cache?' en arrière-plan ':' ')+jnMem());
+ /* un monstre attrapé reste attrapé */
+ try{if(H&&H.m&&!H.don&&/clos|fini/.test(H.st||'')){H.don=1;ajoute(H.m)}}catch(e){}jnGarde();
+ let l=[n,n,n];try{l=JSON.parse(sessionStorage.getItem('perdus')||'[]').filter(t=>n-t<12e4);l.push(n);sessionStorage.setItem('perdus',JSON.stringify(l))}catch(e){}
+ /* les combats dessinés à plat n’ont pas besoin de la 3D : on les laisse finir */
+ const plat=()=>{try{return!!DIR||mode==='monde'&&!!MONDE.jeu().D}catch(e){return false}};
+ const go=()=>{if(plat())return setTimeout(go,500);jnPp=2;try{sessionStorage.setItem('reprend',(mode==='hunt'||mode==='monde'?mode:'')+'|'+Date.now())}catch(e){}jnGarde();jnEcrit();if(l.length>2)return jnEcran(1);jnEcran(0);
+  const re=()=>{setTimeout(()=>location.reload(),350);setTimeout(()=>jnEcran(1),6e3)};if(!document.hidden)return re();const h=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',h);re()};document.addEventListener('visibilitychange',h)};go()}
+/* on revient où l’on était ; et si le jeu n’a pas pu démarrer du tout, un bouton plutôt qu’un écran noir */
+addEventListener('load',()=>{const vit=()=>window.PRET===1&&window.last>0;if(!vit())return setTimeout(()=>vit()||jnEcran(1),1200);try{const[k,t]=(sessionStorage.getItem('reprend')||'').split('|');sessionStorage.removeItem('reprend');if(k&&Date.now()-t<6e4&&S.mon.length){if(!$('pop').hidden)ferme();k==='monde'?MONDE.ouvre():chasse()}}catch(e){}});
 /* ---------- « Signaler un bug » : un texte à copier, c’est tout ---------- */
 function jnTexte(){const u=navigator.userAgent,v=(/OS (\d+[_.]\d+)/.exec(u)||[])[1];jnD.o.m=jnMem();return['BRUMALINS '+(typeof NOUV!=='undefined'?NOUV[0]:'')+(self.VERS?' '+VERS:''),(v?'iOS '+v.replace('_','.'):u.slice(0,90))+(/CriOS/.test(u)?' Chrome':navigator.standalone?' icône':'')+' '+innerWidth+'×'+innerHeight+' ×'+(devicePixelRatio||1)+' rendu '+(typeof pr==='number'?pr.toFixed(2):'?')+' allégé '+LEGER,'','PLANTAGES '+(jnD.c.length||'aucun'),...jnD.c.map(c=>jnH(c.t)+' '+c.e+' · '+c.m),'','MÉMOIRE',...jnD.m,'maintenant · '+jnD.o.m,'','FAITS',...jnD.f].join('\n')}
 function jnSignale(){const t=jnTexte(),n=jnD.c.length,d=jnD.c[n-1];feuille('<h2>Signaler un bug</h2><p>'+(d?'Dernier plantage : '+jnH(d.t)+', '+d.e+'.':'Aucun plantage noté.')+'</p><textarea id="jnX" readonly aria-label="Résumé"></textarea><button class="big" id="jnK">Copier</button><p class="lb">Rien ne quitte ton téléphone.</p>','jnS');const x=$('jnX');x.value=t;$('jnK').onclick=async()=>{let k=false;try{await navigator.clipboard.writeText(t);k=true}catch(e){x.focus();x.select();try{k=document.execCommand('copy')}catch(_){}}$('jnK').textContent=k?'Copié':'Copie le texte'}}
